@@ -10,7 +10,6 @@ import Avatar from "@/components/Avatar";
 import Salutation from "@/components/Salutation";
 import Reveal from "@/components/Reveal";
 import TexteReplie from "@/components/TexteReplie";
-import Nouveau from "@/components/Nouveau";
 import ApercuMoments from "@/app/ApercuMoments";
 import ProchainsEvenements from "@/app/ProchainsEvenements";
 import LanceurTour from "@/components/LanceurTour";
@@ -62,9 +61,9 @@ export default function AccueilMembre({ moi, donnees }) {
           </Link>
         )}
         <div className="am-liens">
-          <Link href="/nouveautes" className="am-lien">Nouveautés</Link>
+          <Link href="/mode-emploi" className="am-lien">Mode d&apos;emploi</Link>
           <Link href="/a-propos" className="am-lien">À propos du réseau</Link>
-          <span className="am-lien-nouveau"><Link href="/bibliotheque" className="am-lien">Annales et sujets</Link><Nouveau cle="bibliotheque" className="nouveau-lien" /></span>
+          <span className="am-lien-nouveau"><Link href="/bibliotheque" className="am-lien">Annales et sujets</Link></span>
           {["delegue", "admin"].includes(moi.role) && <Link href="/admin" className="am-lien">Validation{demandesEnAttente > 0 ? ` · ${demandesEnAttente}` : ""}</Link>}
         </div>
         {completion < 100 && (

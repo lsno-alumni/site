@@ -9,7 +9,7 @@ const BASE = process.env.BASE || "http://localhost:3007";
 const DOSSIER = path.join(__dirname, "..", "..", "bureau-captures");
 const PUBLICS = ["/", "/connexion", "/inscription", "/connexion/lien", "/connexion/lien/retour", "/mot-de-passe/oubli", "/mot-de-passe/nouveau", "/bienvenue", "/conditions", "/a-propos"];
 // « /profil/* » = la fiche du premier membre de l'annuaire ; « /annuaire#feuille » = l'annuaire avec sa feuille de profil ouverte (photo de la fenêtre seule)
-const MEMBRES = ["/", "/annuaire", "/fil", "/offres", "/messages", "/mon-profil", "/conseils", "/questions", "/evenements", "/bibliotheque", "/nouveautes", "/a-propos", "/admin", "/profil/*", "/annuaire#feuille", "/messages/*", "/offres/*", "/questions/*", "/evenements/*"];   // « /offres/* » = la première offre de la liste   // « /messages/* » = la première conversation de la liste
+const MEMBRES = ["/", "/annuaire", "/fil", "/offres", "/messages", "/mon-profil", "/conseils", "/questions", "/evenements", "/bibliotheque", "/mode-emploi", "/a-propos", "/admin", "/profil/*", "/annuaire#feuille", "/messages/*", "/offres/*", "/questions/*", "/evenements/*"];   // « /offres/* » = la première offre de la liste   // « /messages/* » = la première conversation de la liste
 const mode = process.argv[2] || "ref";
 const THEMES = (process.env.THEMES || "clair,sombre").split(",");   // THEMES=sombre pour ne refaire qu'un thème
 // ROUTES=accueil,mon_profil pour ne refaire que ces écrans (noms des fichiers, sans barre : Git Bash transforme « / » en chemin Windows)

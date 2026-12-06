@@ -66,8 +66,8 @@ export default async function APropos() {
       </div>
 
       <section className="ap-section">
-        <Link href="/nouveautes" className="ap-nouveautes">
-          <span><b>Nouveautés du réseau</b><small>Fil, messages, questions, moments, événements, groupes : le tour et les gestes.</small></span>
+        <Link href="/mode-emploi" className="ap-nouveautes">
+          <span><b>Mode d&apos;emploi du réseau</b><small>Fil, messages, questions, moments, événements, groupes : le tour et les gestes.</small></span>
           <span className="ap-nouveautes-fleche">→</span>
         </Link>
       </section>

@@ -36,6 +36,7 @@ let premier = true;
 let retourLe = 0;     // horodatage du dernier retour arrière (popstate)
 let ongletLe = 0;     // horodatage du dernier tap sur la barre d'onglets
 let sautLe = 0;       // horodatage du dernier saut de position PROGRAMMÉ (restauration)
+let lienVers = null;  // chemin visé par le dernier lien ORDINAIRE cliqué (hors barre d'onglets, sans ancre) — lu par AllerAAncre
 const positions = new Map();
 const affichages = new Map();   // section -> mode d'affichage choisi
 // chemin d'un onglet (/annuaire) -> dernière adresse complète vue (avec
@@ -96,10 +97,12 @@ export default function SuiviNavigation() {
       positions.set(cleCourante(), window.scrollY);
       adressesOnglets.set(window.location.pathname, cleCourante());
       if (a.closest("nav.tabbar")) ongletLe = Date.now();
+      lienVers = !a.closest("nav.tabbar") && !href.includes("#") ? a.pathname : null;
     };
     const auRetour = () => {
       profondeur = Math.max(0, profondeur - 1); garderProfondeur();
       retourLe = Date.now();
+      lienVers = null;
     };
     document.addEventListener("click", auClic, true);
     window.addEventListener("popstate", auRetour);
@@ -147,6 +150,52 @@ export function RestaurerDefilement() {
       if (window.scrollY < y - 2 && essais++ < 6) setTimeout(tenter, 150);
     };
     tenter();
+  }, []);
+  return null;
+}
+
+// À poser dans une page dont les ancres n'existent qu'après un chargement
+// (chapitres de Mon profil, bloc d'installation d'À propos) : le navigateur
+// cherche l'ancre de l'adresse avant qu'elle soit dans la page et reste en
+// haut — les liens « Comment faire » vers /a-propos#installer n'arrivaient
+// donc pas sur le bloc (constaté le 06/12 avec les fiches du mode d'emploi).
+// Le composant se monte AVEC l'élément visé : on y va d'un coup, on déplie un
+// <details>. Rien au retour arrière ni au retour par un onglet : là,
+// RestaurerDefilement replace déjà la page où on l'avait laissée.
+//
+// Sans ancre, il tient la règle du haut de ce fichier (« un lien ordinaire
+// mène toujours en haut de la page visée ») là où Next la manque : sur grand
+// écran, l'écran d'attente de Mon profil est si court que la position est
+// bornée à 24 px, Next juge la page déjà en haut et ne remonte pas ; quand le
+// profil s'affiche, le navigateur reprend l'ancienne position (mesuré le
+// 06/12 : parti de 1935 px dans le mode d'emploi, arrivé à 1629 px).
+export function AllerAAncre() {
+  useEffect(() => {
+    if (estRetour() || estViaOnglet()) return;
+    let id = "";
+    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
+    if (!id) {
+      if (lienVers === window.location.pathname) { sautLe = Date.now(); window.scrollTo({ top: 0, behavior: "instant" }); }
+      lienVers = null;
+      return;
+    }
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.tagName === "DETAILS") el.open = true;
+    // quelques rappels : la page s'allonge encore au-dessus (photos, blocs
+    // chargés en différé) — on s'arrête dès que le doigt bouge
+    let essais = 0, doigt = false, minuterie;
+    const geste = () => { doigt = true; };
+    window.addEventListener("touchstart", geste, { passive: true, once: true });
+    window.addEventListener("wheel", geste, { passive: true, once: true });
+    const tenter = () => {
+      if (doigt) return;
+      sautLe = Date.now();   // saut programmé : la barre d'onglets ne se cache pas
+      el.scrollIntoView({ block: "start", behavior: "instant" });
+      if (essais++ < 3) minuterie = setTimeout(tenter, 250);
+    };
+    tenter();
+    return () => { clearTimeout(minuterie); window.removeEventListener("touchstart", geste); window.removeEventListener("wheel", geste); };
   }, []);
   return null;
 }

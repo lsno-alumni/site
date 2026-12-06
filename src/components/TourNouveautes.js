@@ -7,7 +7,7 @@ import { X, ArrowRight, Check } from "lucide-react";
 import { CARTES, marquerTourVu } from "@/lib/tour";
 
 // Le tour de bienvenue : des cartes plein écran qu'on fait glisser, une par
-// nouveauté (sept pour un membre, huit pour un délégué ou un admin). « Passer » à tout moment ; sur la dernière, « C'est parti »
+// brique du réseau (huit pour un membre, neuf pour un délégué ou un admin ; l'annuaire en tête). « Passer » à tout moment ; sur la dernière, « C'est parti »
 // ouvre l'écran concerné. Vu une fois par compte (migration 72).
 export default function TourNouveautes({ onFermer, cartes = CARTES }) {
   const routeur = useRouter();
@@ -46,7 +46,7 @@ export default function TourNouveautes({ onFermer, cartes = CARTES }) {
   const c = cartes[i];
 
   return createPortal(
-    <div className="tour" role="dialog" aria-modal="true" aria-label="Les nouveautés du réseau">
+    <div className="tour" role="dialog" aria-modal="true" aria-label="Découvrir le réseau">
       <header className="tour-tete">
         <span className="tour-points" aria-hidden>{cartes.map((x, k) => <i key={x.cle} className={k === i ? "on" : k < i ? "vu" : ""} />)}</span>
         <button type="button" className="tour-passer" onClick={() => terminer()}>Passer <X size={14} aria-hidden /></button>
@@ -57,7 +57,6 @@ export default function TourNouveautes({ onFermer, cartes = CARTES }) {
             <div className="tour-cadre">
               <img src={x.image} alt="" onError={(e) => { e.currentTarget.style.display = "none"; }} />
             </div>
-            <small className="tour-nouveau">Nouveau</small>
             <h2>{x.titre}</h2>
             <p className="tour-accroche">{x.accroche}</p>
             <ul className="tour-liste">{x.points.map((p) => <li key={p}><Check size={14} aria-hidden /> {p}</li>)}</ul>

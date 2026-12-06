@@ -89,8 +89,8 @@ export default function Conditions() {
         </Para>
         <Para>
           <b>Repères d’usage.</b>{" "}Pour ne pas te remontrer ce que tu as déjà vu, ton compte
-          retient quelques repères techniques : la version du tour des nouveautés que tu as
-          parcourue, les pastilles « Nouveau » que tu as découvertes, les moments que tu as
+          retient quelques repères techniques : la version du tour de bienvenue que tu as
+          parcourue, les aides que tu as déjà découvertes, les moments que tu as
           regardés, les conversations que tu as lues. Rien de plus : pas d’historique de
           navigation, pas de mesure de ton temps passé.
         </Para>

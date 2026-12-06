@@ -1,18 +1,19 @@
 import { redirect } from "next/navigation";
 import TabBar from "@/components/TabBar";
 import { utilisateurCourant } from "@/lib/api";
-import Nouveautes from "./Nouveautes";
+import ModeEmploi from "./ModeEmploi";
 
-export const metadata = { title: "Nouveautés — LSNO Amicale" };
+export const metadata = { title: "Mode d'emploi — LSNO Amicale" };
 export const dynamic = "force-dynamic";
 
-// Ce que le réseau social apporte, et comment s'en servir. Réservé aux membres.
-export default async function PageNouveautes() {
+// Ce qu'on peut faire dans le réseau, et comment s'en servir. Réservé aux membres.
+// (Page « Nouveautés » jusqu'au 06/12 ; l'ancienne adresse /nouveautes y renvoie, voir next.config.mjs.)
+export default async function PageModeEmploi() {
   const moi = await utilisateurCourant();
   if (!moi || moi.statut_compte !== "valide") redirect("/connexion");
   return (
     <main className="page avec-tabbar bu-nouveautes">
-      <Nouveautes />
+      <ModeEmploi />
       <TabBar actif="Fil" />
     </main>
   );

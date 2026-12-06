@@ -1281,6 +1281,7 @@ details .ad-chapitre { border-bottom: 1px solid var(--ligne); }
 .bloc-install {
   background: var(--fond-2); border: 1px solid var(--ligne); border-radius: 20px;
   padding: 18px 16px; margin: 22px 0 6px; display: grid; gap: 10px; justify-items: start;
+  scroll-margin-top: 16px;   /* arrivée par /a-propos#installer */
 }
 .bloc-install h3 { font-size: 16px; }
 .bloc-install .intro { font-size: 13px; color: var(--texte-2); line-height: 1.6; }
@@ -2639,7 +2640,7 @@ details .ad-chapitre { border-bottom: 1px solid var(--ligne); }
 .dom .txt b { color: var(--texte); }
 .dom .txt > span { color: var(--brume); }
 
-/* ---------- tour des nouveautés ---------- */
+/* ---------- tour de bienvenue ---------- */
 .tour { position: fixed; inset: 0; z-index: 1300; display: flex; flex-direction: column; background-color: var(--fond); background-image: var(--kraft); background-size: 420px auto; background-blend-mode: var(--kraft-melange); color: var(--texte); animation: vis-fondu .25s ease both; }
 .tour-tete { display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 16px 6px; }
 .tour-points { display: flex; gap: 6px; }
@@ -2652,8 +2653,7 @@ details .ad-chapitre { border-bottom: 1px solid var(--ligne); }
 .tour-carte { flex: 0 0 100%; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; padding: 8px 24px 12px; overflow-y: auto; min-width: 0; }
 .tour-cadre { width: min(62vw, 240px); aspect-ratio: 9 / 16.5; border-radius: 26px; border: 6px solid var(--texte); background: var(--carte); overflow: hidden; box-shadow: 0 24px 50px -24px rgba(0,0,0,.7); flex-shrink: 0; }
 .tour-cadre img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-.tour-nouveau { margin-top: 16px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--bleu-texte); font-weight: 700; }
-.tour-carte h2 { margin: 6px 0 4px; font-family: var(--font-titres), serif; font-weight: 500; font-size: 28px; text-align: center; line-height: 1.1; }
+.tour-carte h2 { margin: 20px 0 4px; font-family: var(--font-titres), serif; font-weight: 500; font-size: 28px; text-align: center; line-height: 1.1; }
 .tour-accroche { margin: 0 0 10px; text-align: center; color: var(--texte-2); font-size: 15px; line-height: 1.45; max-width: 34ch; }
 .tour-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; max-width: 380px; }
 .tour-liste li { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: var(--texte); }
@@ -2679,14 +2679,17 @@ details .ad-chapitre { border-bottom: 1px solid var(--ligne); }
 .nouveau-bulle { position: absolute; top: calc(100% + 8px); right: 0; width: min(78vw, 300px); padding: 12px 14px; border-radius: 14px; background: var(--texte); color: var(--fond); font-size: 13.5px; line-height: 1.45; box-shadow: 0 16px 40px -14px rgba(0,0,0,.7); display: grid; gap: 10px; z-index: 7; }
 .nouveau-bulle::before { content: ""; position: absolute; top: -6px; right: 22px; width: 12px; height: 12px; background: var(--texte); transform: rotate(45deg); }
 .nouveau-compris { justify-self: end; padding: 7px 12px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; }
-/* page Nouveautés */
+/* page Mode d'emploi (ex-« Nouveautés » : les classes nv-… et …-nouveautes ont gardé leur nom) */
 .tete-nouveautes::before { background-image: url("/img/lsno_groupe.jpg"); background-position: center 40%; }
 .n-tete.tete-nouveautes { padding-bottom: 40px; }
 .nv-corps { padding: 16px 16px 40px; display: grid; gap: 14px; }
 .nv-refaire { display: inline-flex; align-items: center; gap: 8px; justify-self: start; margin-top: -30px; position: relative; z-index: 2; }
 .nv-carte { display: grid; grid-template-columns: 1fr 96px; gap: 12px; padding: 16px; border-radius: 18px; border: 1px solid var(--ligne); background-color: var(--carte); background-image: var(--kraft); background-size: 420px auto; background-blend-mode: var(--kraft-melange); position: relative; }
 .nv-num { position: absolute; top: -10px; left: 14px; width: 26px; height: 26px; border-radius: 50%; background: var(--bleu-clair); color: var(--sur-accent); display: grid; place-items: center; font-family: var(--font-titres), serif; font-size: 14px; }
-.nv-texte h2 { margin: 4px 0 2px; font-family: var(--font-titres), serif; font-weight: 500; font-size: 20px; }
+/* les trois parties de la page : un intertitre discret, comme les « lbl » des autres écrans */
+.nv-partie { margin: 12px 4px -2px; font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--bleu-texte); scroll-margin-top: 16px; }
+.nv-refaire + .nv-partie { margin-top: 6px; }
+.nv-texte h3 { margin: 4px 0 2px; font-family: var(--font-titres), serif; font-weight: 500; font-size: 20px; }
 .nv-accroche { margin: 0 0 8px; color: var(--texte-2); font-size: 13.5px; line-height: 1.45; }
 .nv-texte ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
 .nv-texte li { display: flex; gap: 7px; align-items: flex-start; font-size: 13px; line-height: 1.45; }

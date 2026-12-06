@@ -87,9 +87,11 @@ le réseau de tous se renforce.
   marque « Amicale » pour les délégués et admins, duplication
 - **Signalement et modération** partout : un membre signale avec un motif, un délégué ou un
   admin masque ou supprime, chaque geste est journalisé, l'auteur est prévenu
-- **Tour des nouveautés** : sept cartes à la première ouverture, huit pour un délégué (une fois par compte, versionné),
-  pastilles « Nouveau » discrètes qui s'effacent à l'usage ou après 30 jours, page permanente
-  `/nouveautes` avec les gestes à connaître
+- **Tour de bienvenue** : huit cartes à la première ouverture, neuf pour un délégué, l'annuaire en tête (une fois par
+  compte, versionné), et page permanente « Mode d'emploi » (`/mode-emploi`) : tout le réseau en trois parties
+  (trouver et contacter, participer, régler) puis les gestes à connaître. Les pastilles
+  « Nouveau » de l'ouverture du réseau social ont été retirées le 06/12 ; le mécanisme reste
+  (`src/lib/tour.js`) pour une vraie nouveauté
 - **Gestes** : glisser-rafraîchir sur toutes les listes, feuilles glissantes pour les
   profils, offres, événements et créations, onglets qui retrouvent position et filtres
 - **Version bureau** (octobre 2026) : à partir de 960 px de large, chaque écran a sa propre
@@ -213,7 +215,7 @@ avant d'en ajouter une.
 ```
 src/app/            pages (App Router) : accueil, annuaire, profil, offres, conseils,
                     fil, publication, messages (+ groupes), questions, evenements,
-                    nouveautes, mon-profil, admin, inscription, connexion, a-propos,
+                    mode-emploi, mon-profil, admin, inscription, connexion, a-propos,
                     conditions… ; les dossiers @modal/(..)xxx sont les feuilles glissantes
                     (panneaux ou fenêtres en grand écran) ; bureau.css = la mise en page ≥ 960 px
 src/app/api/push/   route d'envoi des notifications (appelée par la base)

@@ -14,7 +14,7 @@ import Parcours from "./Parcours";
 import DemandesRecues from "./DemandesRecues";
 import RetourDynamique from "@/components/RetourDynamique";
 import Sommaire from "@/components/Sommaire";
-import { RestaurerDefilement } from "@/components/SuiviNavigation";
+import { RestaurerDefilement, AllerAAncre } from "@/components/SuiviNavigation";
 import Notifications from "@/components/Notifications";
 import DoubleAuth from "@/components/DoubleAuth";
 import ChangerEmail from "./ChangerEmail";
@@ -496,6 +496,7 @@ export default function MonProfil() {
 
       <div className={`toast${toast ? " la" : ""}`} role="status">{toast}</div>
       <RestaurerDefilement />
+      <AllerAAncre />   {/* /mon-profil#ch-compte (mode d'emploi) : les chapitres n'existent qu'une fois le profil chargé */}
       <TabBar actif="Mon profil" />
     </main>
     </GlisserRafraichir>

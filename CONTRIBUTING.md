@@ -71,7 +71,7 @@ public/             images, icônes, sw.js       outils/banc/     banc d'essai +
 Le réseau social est découpé en briques, chacune avec sa migration, son module `src/lib/`,
 son dossier `src/app/` et son scénario de banc : fil (52, 62), messages (53→58, 68),
 questions (59→61, 71), moments (64, 65), événements (66, 67), temps réel (69), mode essai
-des notifications (63, 70), tour des nouveautés (72), message de bienvenue (73).
+des notifications (63, 70), tour de bienvenue (72), message de bienvenue (73).
 
 Deux réflexes utiles :
 
@@ -338,6 +338,16 @@ qui relaie la silhouette d'attente ne doit pas rejouer l'entrée → délai nég
   change jamais et il est vide quand le site est ouvert depuis l'écran d'accueil. Pour
   savoir si l'on peut revenir en arrière, utiliser `components/SuiviNavigation.js`
   (compteur de navigations internes), qui gère aussi la restauration de la position.
+- **Un lien vers une ancre qui n'existe qu'après un chargement** (`/mon-profil#ch-compte`,
+  `/a-propos#installer`) n'arrive nulle part : le navigateur et Next cherchent l'ancre avant
+  qu'elle soit dans la page. Poser `<AllerAAncre />` (`components/SuiviNavigation.js`) à côté de
+  l'élément visé, dans la partie qui ne se monte qu'une fois les données là. Le même composant
+  tient « un lien ordinaire arrive en haut » sur Mon profil en grand écran, où l'écran
+  d'attente, trop court, fait croire à Next que la page est déjà en haut (06/12).
+- **Les images de `public/img/tour/` sont publiques** (servies sans connexion) : jamais un
+  vrai membre dessus. Elles se refont avec `outils/captures-mode-emploi.js` (hors dépôt), qui
+  remplace noms, photos et textes personnels dans la page avant chaque capture ; relire
+  chaque image avant de la copier.
 - Un `<button>` servant de conteneur hérite du **noir par défaut** du navigateur si aucune
   couleur n'est fixée (`globals.css` impose désormais `color: inherit`).
 - Icônes Next.js : PNG en mode **RGBA** obligatoire, sinon le build échoue.

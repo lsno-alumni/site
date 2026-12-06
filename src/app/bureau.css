@@ -609,6 +609,8 @@
   .bu-nouveautes > .f-tete::before, .bu-nouveautes > .n-tete::before { animation: none; }
   .bu-nouveautes .nv-corps { padding: 24px 0 40px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .bu-nouveautes .nv-refaire { grid-column: 1 / -1; margin-top: -54px; margin-left: 24px; }
+  .bu-nouveautes .nv-partie { grid-column: 1 / -1; margin: 18px 4px -4px; font-size: 12px; }
+  .bu-nouveautes .nv-gestes { grid-column: 1 / -1; }
   .bu-nouveautes .nv-carte { grid-template-columns: 1fr 120px; padding: 20px; }
   .bu-nouveautes .nv-cadre { width: 120px; }
 

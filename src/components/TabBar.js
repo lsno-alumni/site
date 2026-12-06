@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Users, Megaphone, CircleUser, MessageCircle, Newspaper, Lightbulb, MessageCircleQuestion, CalendarDays, BookOpen, Sparkles, Info, ShieldCheck, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Users, Megaphone, CircleUser, MessageCircle, Newspaper, Lightbulb, MessageCircleQuestion, CalendarDays, BookOpen, Compass, Info, ShieldCheck, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { creerClientNavigateur } from "@/lib/supabase/client";
 import { useRouter, usePathname } from "next/navigation";
 import { sautRecent, derniereAdresse } from "@/components/SuiviNavigation";
@@ -30,7 +30,7 @@ const PLUS = [
   { href: "/questions", Icone: MessageCircleQuestion, nom: "Questions" },
   { href: "/evenements", Icone: CalendarDays, nom: "Événements" },
   { href: "/bibliotheque", Icone: BookOpen, nom: "Annales et sujets" },
-  { href: "/nouveautes", Icone: Sparkles, nom: "Nouveautés" },
+  { href: "/mode-emploi", Icone: Compass, nom: "Mode d’emploi" },
   { href: "/a-propos", Icone: Info, nom: "À propos" },
 ];
 // grand écran, délégués et admins : Validation dans le premier groupe (lien « bu », absent du mobile)
@@ -234,7 +234,7 @@ export default function TabBar({ actif }) {
   }, []);
 
   const auTap = (e, o) => {
-    // « déjà là » = l'onglet est allumé ET on est sur son écran. Sur Questions, Événements ou Nouveautés,
+    // « déjà là » = l'onglet est allumé ET on est sur son écran. Sur Questions, Événements ou Mode d'emploi,
     // l'onglet Fil est allumé (ces écrans dépendent du fil) mais un tap doit MENER au fil, pas recharger
     const dejaLa = actif === o.nom && chemin?.startsWith(o.href);
     // une nouvelle version attend : un tap d'onglet devient une navigation complète, qui la charge

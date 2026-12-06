@@ -92,6 +92,10 @@ const nextConfig = {
   async headers() {
     return [{ source: "/(.*)", headers: enTetes }];
   },
+  // la page « Nouveautés » est devenue « Mode d'emploi » (06/12) : les liens déjà partagés suivent
+  async redirects() {
+    return [{ source: "/nouveautes", destination: "/mode-emploi", permanent: false }];
+  },
 };
 
 export default nextConfig;

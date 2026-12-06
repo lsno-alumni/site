@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, X, Check, ChevronDown } from "lucide-react";
+import { AllerAAncre } from "@/components/SuiviNavigation";
 import {
   dejaInstallee, inviteDisponible, lancerInstallation, plateforme, MODES,
   modeInvitationInstall, CLE_INSTALL_ECARTEE,
@@ -137,6 +138,7 @@ export function BlocInstallation({ replie = false }) {
           <Etapes mode={m} />
         </div>
       ))}
+      <AllerAAncre />   {/* /a-propos#installer : ce bloc n'apparaît qu'après le premier effet, l'ancre arrivait trop tôt */}
     </details>
   );
 }

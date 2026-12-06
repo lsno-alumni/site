@@ -11,6 +11,7 @@ import GlisserRafraichir from "@/components/GlisserRafraichir";
 import { RestaurerDefilement } from "@/components/SuiviNavigation";
 import { SqueletteFiche } from "@/components/Squelettes";
 import * as memoire from "@/lib/memoire";
+import { cleBrouillon } from "@/lib/appareil";
 import { depuis } from "@/lib/fil";
 import { mesConversations, nomConversation, ecouterListe, ecouterFrappes, chercherMessages, libellePiece, reglerConversation, marquerLu, retirerMembre, JOURS_CONSERVATION } from "@/lib/messages";
 
@@ -75,10 +76,10 @@ export default function Conversations({ moi, enColonne = false }) {
   const [brouillons, setBrouillons] = useState({});
   useEffect(() => {
     const b = {};
-    try { for (const c of liste ?? []) { const t = localStorage.getItem(`brouillon-conv-${c.id}`); if (t?.trim()) b[c.id] = t.trim(); } } catch { /* stockage indisponible */ }
+    try { for (const c of liste ?? []) { const t = localStorage.getItem(cleBrouillon(moi.id, c.id)); if (t?.trim()) b[c.id] = t.trim(); } } catch { /* stockage indisponible */ }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setBrouillons(b);
-  }, [liste, chemin]);
+  }, [liste, chemin, moi.id]);
   // « Ana écrit… » sur la ligne d'une conversation, même sans l'ouvrir
   const [frappes, setFrappes] = useState({});   // conversationId → prenom
   const minuteurs = useRef({});

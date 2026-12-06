@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Hourglass, LogIn } from "lucide-react";
 import { creerClientNavigateur } from "@/lib/supabase/client";
+import { compteEtabli } from "@/lib/appareil";
 import { noterNavigationComplete } from "@/components/SuiviNavigation";
 import Sceau from "@/components/Sceau";
 
@@ -26,6 +27,7 @@ export default function RetourLien() {
       fini = true; clearInterval(t);
       setEtat("entre");
       await supabase.rpc("noter_connexion_lien").then(() => {}, () => {});   // la note n'empêche jamais d'entrer
+      await compteEtabli(supabase, session.user?.id).catch(() => {});   // un autre membre était là avant : l'appareil ne garde rien de lui
       noterNavigationComplete();
       window.location.assign("/");
     }, 400);

@@ -5,6 +5,7 @@ import { texteErreur } from "@/lib/erreurs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as memoire from "@/lib/memoire";
+import { deconnecter as fermerSession } from "@/lib/appareil";
 import TabBar from "@/components/TabBar";
 import GlisserRafraichir from "@/components/GlisserRafraichir";
 import Photo from "./Photo";
@@ -141,11 +142,18 @@ export default function MonProfil() {
     setTimeout(() => setToast(""), 3000);
   };
 
+  // Déconnexion (06/12) : ménage de l'appareil, fermeture de la session de CET
+  // appareil seulement, rechargement complet — voir lib/appareil.js. « Tous mes
+  // appareils » est un geste à part (téléphone perdu, session oubliée ailleurs).
+  const [sortie, setSortie] = useState(false);
   const deconnecter = async () => {
-    memoire.toutOublier();
-    await supabase.auth.signOut();
-    routeur.push("/");
-    routeur.refresh();
+    setSortie(true);
+    await fermerSession(supabase);
+  };
+  const deconnecterPartout = async () => {
+    if (!confirm("Fermer ta session sur TOUS les appareils où ton compte est ouvert, celui-ci compris ? Les notifications s'arrêtent partout. Tu pourras te reconnecter aussitôt.")) return;
+    setSortie(true);
+    await fermerSession(supabase, { partout: true });
   };
 
   const supprimerCompte = async () => {
@@ -162,9 +170,7 @@ export default function MonProfil() {
       setTimeout(() => setToast(""), 4000);
       return;
     }
-    await supabase.auth.signOut();
-    routeur.push("/");
-    routeur.refresh();
+    await fermerSession(supabase);
   };
 
   if (!profil) {
@@ -471,8 +477,12 @@ export default function MonProfil() {
           )}
           <Link href="/a-propos" className="btn btn-nu">À propos du réseau</Link>
           <Link href="/mot-de-passe/nouveau" className="btn btn-nu">Changer mon mot de passe</Link>
-          <button className="btn btn-nu" onClick={deconnecter}>Se déconnecter</button>
+          <button className="btn btn-nu" onClick={deconnecter} disabled={sortie}>{sortie ? "Déconnexion…" : "Se déconnecter"}</button>
         </div>
+        <p className="mp-partout">
+          Téléphone perdu, session restée ouverte ailleurs ?{" "}
+          <button type="button" onClick={deconnecterPartout} disabled={sortie}>Déconnecter tous mes appareils</button>
+        </p>
         <button className="e-danger" onClick={supprimerCompte}>
           Supprimer mon compte et mes données
         </button>

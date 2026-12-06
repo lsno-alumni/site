@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { creerClientNavigateur } from "@/lib/supabase/client";
+import { entrer, apresFin } from "@/lib/appareil";
+import { idSession, suivreCourte } from "@/lib/sessionCourte";
 import ChampMotDePasse from "@/components/ChampMotDePasse";
 import Captcha, { captchaActif } from "@/components/Captcha";
 import PreuveReseau from "@/components/PreuveReseau";
@@ -37,6 +39,18 @@ export default function Connexion() {
   const [essai, setEssai] = useState(0);
   // la vérification n'a pas abouti : on cesse de bloquer le bouton
   const [sansVerif, setSansVerif] = useState(false);
+  // « Rester connecté sur cet appareil » (06/12) : cochée d'office — c'est le
+  // comportement de toujours. Décochée, la session est courte : elle se ferme
+  // avec le navigateur, au plus tard douze heures après (lib/sessionCourte.js).
+  const [rester, setRester] = useState(true);
+  // arrivée ici parce qu'une session courte vient de se terminer (?fin=1)
+  const [finie, setFinie] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("fin") !== "1") return;
+    setFinie(true);   // eslint-disable-line react-hooks/set-state-in-effect
+    window.history.replaceState(null, "", window.location.pathname);
+    apresFin(creerClientNavigateur()).catch(() => {});   // l'appareil ne garde rien du membre qui vient de partir
+  }, []);
 
   // Un compte protégé qui revient ici (bouton « retour » depuis l'écran du
   // code, redirigé par le garde-fou du middleware, onglet rouvert…) a DÉJÀ
@@ -61,13 +75,13 @@ export default function Connexion() {
       purgeCookiesSession();
       supabase = creerClientNavigateur();
     }
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data: ouverture, error } = await supabase.auth.signInWithPassword({
       email: form.email.trim().toLowerCase(),
       password: form.motDePasse,
       options: jeton ? { captchaToken: jeton } : undefined,
     });
-    setEnCours(false);
     if (error) {
+      setEnCours(false);
       setJeton(""); setEssai((n) => n + 1);   // le jeton est consommé
       setErreur(
         error.message.toLowerCase().includes("captcha")
@@ -80,11 +94,17 @@ export default function Connexion() {
       );
       return;
     }
+    // Avant d'entrer : si ce compte n'est pas le dernier vu sur l'appareil, on
+    // efface ce que l'autre a laissé (brouillons, médias, notifications) ; puis
+    // on note si la session est courte. Dès maintenant, avant le code éventuel
+    // de double authentification : la session existe déjà (premier niveau).
+    try { await entrer(supabase, ouverture?.session, rester); } catch { /* le ménage n'empêche jamais d'entrer */ }
     // Double authentification : si le compte a un appareil enrôlé, Supabase
     // laisse la session au premier niveau (aal1) et attend le code. On ne
     // redirige donc pas encore.
     const { data: niveau } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (niveau?.nextLevel === "aal2" && niveau.currentLevel !== "aal2") {
+      setEnCours(false);
       setCodeAttendu(true);
       return;
     }
@@ -116,6 +136,8 @@ export default function Connexion() {
       setErreur("Code refusé. Vérifie l'heure de ton téléphone, puis réessaie.");
       return;
     }
+    // session courte : le repère suit la session si son identifiant a changé avec le code
+    try { suivreCourte(idSession((await supabase.auth.getSession()).data.session?.access_token)); } catch { /* rien */ }
     window.location.assign("/annuaire");
   };
 
@@ -152,6 +174,12 @@ export default function Connexion() {
         </form>
       ) : (
       <form className="f-corps" onSubmit={connecter} style={{ paddingTop: 26 }}>
+        {finie && (
+          <p role="status" style={{ fontSize: 13.5, color: "var(--brume)", lineHeight: 1.6 }}>
+            Ta session s&apos;est terminée : tu avais choisi de ne pas rester connecté sur cet appareil.
+            Reconnecte-toi pour continuer.
+          </p>
+        )}
         <div className="champ">
           <label htmlFor="email">Email</label>
           <input id="email" type="email" className="saisie" required autoComplete="email"
@@ -159,6 +187,13 @@ export default function Connexion() {
         </div>
         <ChampMotDePasse id="mdp" label="Mot de passe" valeur={form.motDePasse}
           onChange={(e) => setForm({ ...form, motDePasse: e.target.value })} />
+        <label className="bib-accord cx-rester">
+          <input type="checkbox" checked={rester} onChange={(e) => setRester(e.target.checked)} />
+          <span>
+            Rester connecté sur cet appareil
+            <small>À décocher sur un téléphone ou un ordinateur partagé : la session se ferme alors avec le navigateur, au plus tard 12 heures après.</small>
+          </span>
+        </label>
         <Captcha onJeton={setJeton} essai={essai} onAbandon={() => setSansVerif(true)} />
         {erreur && (
           <p role="alert" style={{ color: "var(--rouge)", fontSize: 13, lineHeight: 1.5 }}>{erreur}</p>

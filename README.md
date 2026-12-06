@@ -55,6 +55,11 @@ le réseau de tous se renforce.
   accent bleu, vraies matières et vraies photos)
 - **Connexion par lien email** (sans mot de passe) et **changement d'adresse email** par le
   membre lui-même depuis Mon profil, avec double confirmation
+- **Téléphone ou ordinateur partagé** : à la connexion, la case « Rester connecté sur cet
+  appareil » (cochée d'office) — décochée, la session se ferme avec le navigateur, au plus
+  tard 12 heures après. « Se déconnecter » ne ferme que l'appareil en main et n'y laisse rien
+  du membre (notifications, brouillons, médias gardés) ; « Déconnecter tous mes appareils »
+  est à part, dans Mon profil
 - **Emails et cartes de partage à la charte** : logo, thème sombre respecté, cartes d'aperçu
   (profil, offre, publication, événement) générées à la volée et légères pour WhatsApp
 - **Carrousel d'À propos** : les photos du lycée, puis deux photos par promotion, tenues par
@@ -217,8 +222,10 @@ src/components/     composants partagés (Avatar, TabBar, FeuilleGlissante, Noti
                     ConfortBureau pour le grand écran)
 src/lib/            données de référence (domaines, pays, promotions), clients Supabase,
                     et un module par brique : fil, messages, questions, moments,
-                    evenements, offres, mentions, tempsReel, erreurs, memoire, tour
-src/middleware.js   protection des routes (vérification locale du jeton + double auth)
+                    evenements, offres, mentions, tempsReel, erreurs, memoire, tour,
+                    appareil + sessionCourte (appareil partagé, session courte)
+src/middleware.js   protection des routes (vérification locale du jeton + double auth
+                    + fin des sessions courtes)
 supabase/           schema.sql + migration-02…86 : tables, RLS, triggers, crons ;
                     verif-migrations.sql, verif-sante.sql
 outils/             banc d'essai PGlite (banc_essai.js + banc/essai-*.sql), verif_sql.py,

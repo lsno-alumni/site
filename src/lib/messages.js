@@ -139,7 +139,7 @@ export async function televerserPiece(conversationId, { type, fichier, duree = n
 // Gardées 50 min, en mémoire ET dans localStorage : une adresse qui ne change
 // pas à chaque entrée, c'est une image que le navigateur (et le service worker)
 // peut resservir sans la retélécharger — ce qui change tout en 3G.
-const CLE_URLS = "lsno_urls_pieces";
+const CLE_URLS = "lsno_urls_pieces";   // ⚠ effacée à la déconnexion par lib/appareil.js (même nom là-bas)
 const DUREE_URL_MS = 50 * 60 * 1000;
 const cacheUrls = new Map();   // chemin → { url, exp }
 (() => {

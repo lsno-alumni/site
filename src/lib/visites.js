@@ -5,7 +5,7 @@ import { creerClientNavigateur } from "@/lib/supabase/client";
 // Fréquentation (migration 85) : un membre, un jour. L'appli le note une fois par
 // jour et par appareil (repère local), en silence ; la base ignore les doublons
 // et les comptes non validés. Rien d'autre n'est mesuré.
-const CLE = "lsno-visite";
+const CLE = "lsno-visite";   // ⚠ effacée par lib/appareil.js quand le compte change (même nom là-bas) : le membre suivant compte aussi
 let dejaFait = null;   // deux barres d'onglets montées coup sur coup (connexion puis premier écran) : un seul appel
 export async function noterVisiteDuJour() {
   if (typeof window === "undefined") return;

@@ -155,6 +155,36 @@ vrais membres. Règles apprises à nos dépens :
 
 **Règle à respecter dans tout nouveau point d'entrée** (nouvelle page publique dual-usage à la « / », nouvel appel direct à `getUser()`/`getClaims()`…) : ne jamais traiter « une session existe » comme équivalent à « ce membre est pleinement authentifié ». Vérifier en plus, pour les rôles delegue/admin, `profiles.double_auth_active` contre `aal` du jeton (`getClaims().data.claims.aal`, gratuit) — modèle dans `src/middleware.js` et `utilisateurCourant()` (`src/lib/api.js`).
 
+## Un appareil, plusieurs membres (06/12)
+
+Un téléphone prêté, l'ordinateur du lycée : la base ne confond jamais deux comptes (RLS), mais
+l'APPAREIL gardait des choses du membre précédent — son abonnement aux notifications (il
+continuait de les recevoir là, et le suivant ne pouvait pas s'abonner), ses brouillons de
+messages, les médias gardés par le service worker, son rôle affiché. Tout passe désormais par
+`src/lib/appareil.js` ; les règles à tenir :
+
+- **Jamais de `supabase.auth.signOut()` nu.** Sa portée par défaut est « global » : il
+  déconnecte TOUS les appareils du membre. Utiliser `deconnecter(supabase)` de
+  `lib/appareil.js` (ménage, portée « local », rechargement complet) ; « tous mes appareils »
+  est son option `partout`, réservée au bouton de Mon profil.
+- **Tout ce que l'appli écrit sur l'appareil pour UN membre** (localStorage, sessionStorage,
+  cache du service worker) doit être effacé par `effacerTraces()` — ajouter la clé là-bas, et
+  un commentaire croisé à l'endroit où elle est définie. Les réglages de l'appareil (thème,
+  rail replié, invitations écartées) ne sont pas concernés.
+- **Tout nouveau chemin de connexion** appelle `compteEtabli()` avant d'entrer dans l'appli
+  (la veille `VeilleSession` rattrape les oublis au chargement suivant, mais trop tard pour
+  le premier écran).
+- **Session courte** (`lib/sessionCourte.js`) : case « Rester connecté » décochée → deux
+  cookies, l'identifiant de la session et son heure limite (12 h, cookie de session). Le
+  middleware la refuse sans appel réseau ; il ne regarde QUE la session dont l'identifiant
+  correspond, et ne touche à aucune session sans repère. C'est un confort pour appareil
+  partagé, pas une barrière : celui qui tient le téléphone déverrouillé peut retirer le repère.
+- **Refus des notifications** : il est noté par membre (`lsno_push_refus_comptes`), le repère
+  `lsno_push_refuse` ne vaut que pour le membre présent. En session courte, aucun abonnement
+  silencieux.
+- **Tester** : aucun de ces parcours n'écrit dans le réseau. Ne jamais lancer la portée
+  « global » sur un vrai compte dans un script : intercepter la requête (`/auth/v1/logout`).
+
 ## Le grand écran (octobre 2026)
 
 Le site a une vraie version bureau à partir de **960 px** de large : rail de navigation à

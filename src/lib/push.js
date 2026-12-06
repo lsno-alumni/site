@@ -9,15 +9,46 @@
 // révoque pas l'autorisation du navigateur — sans cette mémoire, l'auto-abonnement
 // silencieux ci-dessous réactivait tout seul au rechargement suivant.
 import { ecartee } from "@/lib/invitations";
+import { sessionCourte } from "@/lib/sessionCourte";
 
 const CLE_REFUS = "lsno_push_refuse";
 export const refusLocal = () => {
   try { return localStorage.getItem(CLE_REFUS) === "1"; } catch { return false; }
 };
-const noterRefus = (valeur) => {
-  try { valeur ? localStorage.setItem(CLE_REFUS, "1") : localStorage.removeItem(CLE_REFUS); }
-  catch { /* stockage indisponible */ }
+// Appareil partagé (06/12) : le refus est celui d'UN membre, pas du téléphone.
+// CLE_REFUS reste le repère lu partout (« le membre présent a refusé ») ; cette
+// liste retient QUI a refusé, pour remettre le repère d'aplomb quand le compte
+// change (accorderRefus) — sinon le refus de l'un privait l'autre de ses
+// notifications, puis la réactivation de l'autre effaçait le refus du premier.
+const CLE_REFUS_COMPTES = "lsno_push_refus_comptes";
+const lireRefusComptes = () => {
+  try { const l = JSON.parse(localStorage.getItem(CLE_REFUS_COMPTES) || "null"); return Array.isArray(l) ? l : null; }
+  catch { return null; }
 };
+const noterRefus = (valeur, compte) => {
+  try {
+    if (valeur) localStorage.setItem(CLE_REFUS, "1"); else localStorage.removeItem(CLE_REFUS);
+    if (compte) {
+      const l = (lireRefusComptes() ?? []).filter((c) => c !== compte);
+      if (valeur) l.push(compte);
+      localStorage.setItem(CLE_REFUS_COMPTES, JSON.stringify(l.slice(-20)));
+    }
+  } catch { /* stockage indisponible */ }
+};
+// Le compte présent sur l'appareil vient de changer (lib/appareil.js). `premier` :
+// l'appareil ne tenait pas encore le repère du dernier compte — un refus déjà
+// noté est alors celui du membre qui est là, on le lui attribue.
+export function accorderRefus(compte, premier) {
+  try {
+    const l = lireRefusComptes();
+    if (!l) {
+      if (!premier) localStorage.removeItem(CLE_REFUS);
+      else if (refusLocal()) localStorage.setItem(CLE_REFUS_COMPTES, JSON.stringify([compte]));
+      return;
+    }
+    if (l.includes(compte)) localStorage.setItem(CLE_REFUS, "1"); else localStorage.removeItem(CLE_REFUS);
+  } catch { /* stockage indisponible */ }
+}
 
 // clé partagée avec l'invitation de l'accueil (et lue par celle de l'installation)
 export const CLE_INVITE_ECARTEE = "lsno_invite_notif_ecartee";
@@ -25,7 +56,7 @@ export const CLE_INVITE_ECARTEE = "lsno_invite_notif_ecartee";
 // L'invitation « Active tes notifs » va-t-elle s'afficher ? Sert à ne jamais
 // empiler deux bandeaux sur l'accueil.
 export async function inviteNotifsAttendue() {
-  if (!pushDispo() || refusLocal()) return false;
+  if (!pushDispo() || refusLocal() || sessionCourte()) return false;
   if (ecartee(CLE_INVITE_ECARTEE)) return false;
   if (Notification.permission !== "default") return false;   // déjà accordée ou refusée
   return (await abonnementLocal()) === null;
@@ -57,12 +88,16 @@ export async function abonner(supabase, profilId, { silencieux = false } = {}) {
   if (!pushDispo()) throw new Error("non pris en charge");
   // l'utilisateur a désactivé ici : on ne le contredit jamais en silence
   if (silencieux && refusLocal()) return false;
+  // session courte (« Rester connecté » décoché : l'appareil n'est pas le sien) :
+  // on n'y installe pas ses notifications d'office — elles continueraient d'y
+  // arriver après la fin de la session. Le geste volontaire (Mon profil) reste possible.
+  if (silencieux && sessionCourte()) return false;
   if (Notification.permission !== "granted") {
     if (silencieux) return false;             // on ne demande rien sans geste
     const p = await Notification.requestPermission();
     if (p !== "granted") throw new Error("autorisation refusée");
   }
-  if (!silencieux) noterRefus(false);         // geste volontaire : on oublie le refus
+  if (!silencieux) noterRefus(false, profilId);   // geste volontaire : on oublie le refus
   const sw = await navigator.serviceWorker.register("/sw.js");
   await navigator.serviceWorker.ready;
   const abo = await sw.pushManager.subscribe({
@@ -82,7 +117,9 @@ export async function abonner(supabase, profilId, { silencieux = false } = {}) {
 }
 
 export async function desabonner(supabase) {
-  noterRefus(true);   // mémorise le choix, sinon il serait réactivé au rechargement
+  let compte = null;
+  try { compte = (await supabase.auth.getSession()).data.session?.user?.id ?? null; } catch { /* rien */ }
+  noterRefus(true, compte);   // mémorise le choix, sinon il serait réactivé au rechargement
   const abo = await abonnementLocal();
   if (abo) {
     await supabase.from("push_abonnements").delete().eq("endpoint", abo.endpoint);

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
 import { creerClientNavigateur } from "@/lib/supabase/client";
 import { pushDispo, abonnementLocal, abonner, refusLocal, CLE_INVITE_ECARTEE } from "@/lib/push";
+import { sessionCourte } from "@/lib/sessionCourte";
 import { modeInvitationInstall, plateforme } from "@/lib/installation";
 import { ecartee, ecarter } from "@/lib/invitations";
 
@@ -25,6 +26,7 @@ export default function InviteNotifications({ profilId }) {
     if (!pushDispo() || !profilId) return;
     if (ecartee(CLE_ECARTEE)) return;
     if (refusLocal()) return;   // a désactivé volontairement : ne pas le relancer
+    if (sessionCourte()) return;   // appareil de passage (« Rester connecté » décoché) : on n'y propose pas ses notifications
     (async () => {
       // sur iPhone seulement, l'installation passe devant : sans l'appli, pas de notifications
       if (plateforme().startsWith("ios") && await modeInvitationInstall()) return;

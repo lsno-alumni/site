@@ -10,7 +10,7 @@
 
 const CACHE_HORS_LIGNE = "lsno-hors-ligne-v1";
 const PAGE_HORS_LIGNE = "/hors-ligne.html";
-const CACHE_MEDIAS = "lsno-medias-v1";
+const CACHE_MEDIAS = "lsno-medias-v1";   // ⚠ vidé à la déconnexion par src/lib/appareil.js (même nom là-bas)
 const MAX_MEDIAS = 300;
 const estMedia = (url) => /\/storage\/v1\/object\/(sign\/pieces|public\/medias)\//.test(url.pathname);
 

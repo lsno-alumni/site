@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
+import { COOKIE_COURTE, COOKIE_FIN } from "@/lib/sessionCourte";
 
 // Rafraîchit la session Supabase et protège les pages membres :
 // sans connexion, tout sauf les pages publiques redirige vers /connexion.
@@ -31,15 +32,44 @@ export async function middleware(req) {
   let connecte = false;
   let aal = null;
   let utilisateurId = null;
+  let sessionId = null;
   try {
     const { data } = await supabase.auth.getClaims();
     connecte = Boolean(data?.claims);
     aal = data?.claims?.aal ?? null;      // "aal1" ou "aal2" — gratuit, dans le jeton
     utilisateurId = data?.claims?.sub ?? null;
+    sessionId = data?.claims?.session_id ?? null;
   } catch {
     // vérification impossible (réseau) : on laisse passer — la RLS de la
     // base reste le vrai gardien des données, le middleware n'est que l'UX.
     connecte = true;
+  }
+
+  // Session COURTE (« Rester connecté sur cet appareil » décoché à la connexion,
+  // 06/12 — voir lib/sessionCourte.js). L'écran de connexion a posé deux repères :
+  // l'identifiant de la session, et son heure limite dans un cookie qui disparaît
+  // à la fermeture du navigateur. Repère de CETTE session + heure absente ou
+  // dépassée = terminée : on retire ses cookies et on la traite comme absente.
+  // Tout est lu dans les cookies et le jeton : aucun appel réseau (même choix
+  // que getClaims ci-dessus). Sans repère — tous les membres connectés avant, et
+  // tous ceux qui laissent la case cochée — rien ne change. Vérification
+  // impossible (catch ci-dessus) : sessionId reste vide, on laisse passer.
+  let purger = null;
+  const courte = req.cookies.get(COOKIE_COURTE)?.value;
+  if (connecte && courte && sessionId && courte === sessionId) {
+    if (Number(req.cookies.get(COOKIE_FIN)?.value) > Date.now()) {
+      // en cours : le repère est reposé par le serveur, pour durer autant que les
+      // cookies de session (Safari limite à 7 jours ceux qu'écrit le navigateur ;
+      // repère perdu, la session courte redeviendrait une session ordinaire)
+      res.cookies.set(COOKIE_COURTE, courte, { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax", secure: req.nextUrl.protocol === "https:" });
+    } else {
+      connecte = false;
+      const noms = req.cookies.getAll().map((c) => c.name)
+        .filter((n) => n.startsWith("sb-") || n === COOKIE_COURTE || n === COOKIE_FIN);
+      noms.forEach((n) => req.cookies.delete(n));
+      purger = (reponse) => { noms.forEach((n) => reponse.cookies.set(n, "", { path: "/", maxAge: 0 })); return reponse; };
+      res = purger(NextResponse.next({ request: req }));   // la page (publique) se rend sans session
+    }
   }
 
   // ⚠ Une session « aal1 » est une session VALIDE — mot de passe correct,
@@ -74,7 +104,8 @@ export async function middleware(req) {
     if (robotApercu && (chemin.startsWith("/profil/") || /^\/(offres|publication|evenements)\/\d+/.test(chemin))) return res;
     const url = req.nextUrl.clone();
     url.pathname = "/connexion";
-    return NextResponse.redirect(url);
+    if (purger) { url.search = ""; url.searchParams.set("fin", "1"); }   // l'écran de connexion dit pourquoi
+    return purger ? purger(NextResponse.redirect(url)) : NextResponse.redirect(url);
   }
   return res;
 }

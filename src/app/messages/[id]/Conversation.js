@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { texteErreur } from "@/lib/erreurs";
+import { cleBrouillon } from "@/lib/appareil";
 import InviteNotifsContexte from "@/components/InviteNotifsContexte";
 
 // Convention WhatsApp (05/10) : au clavier d'ordinateur, Entrée envoie et Maj+Entrée revient à la
@@ -53,7 +54,6 @@ import {
 const SEUIL_REPONSE = 56;   // px de glissement vers la droite pour répondre
 const APPUI_LONG = 450;     // ms
 const DELAIS_SIGNATURE = [2000, 6000, 15000];   // nouvelles demandes d'adresses signées après une coupure
-const cleBrouillon = (id) => `brouillon-conv-${id}`;
 
 function Citation({ c, nom }) {
   if (!c) return <div className="msg-citation"><small>Message plus ancien</small></div>;
@@ -310,11 +310,11 @@ export default function Conversation({ id, moi }) {
     return () => window.removeEventListener("scroll", verif);
   }, []);
 
-  // brouillon : gardé par conversation, restitué au retour, effacé à l'envoi
+  // brouillon : gardé par membre et par conversation, restitué au retour, effacé à l'envoi (et à la déconnexion)
   useEffect(() => {
     let initial = "";
     try {
-      const b = localStorage.getItem(cleBrouillon(id));
+      const b = localStorage.getItem(cleBrouillon(moi.id, id));
       const citer = new URLSearchParams(window.location.search).get("citer");
       if (citer) { initial = `« ${citer.slice(0, 200)} »
 `; window.history.replaceState(null, "", window.location.pathname); }
@@ -322,11 +322,11 @@ export default function Conversation({ id, moi }) {
     } catch { /* stockage indisponible */ }
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (initial) setTexte(initial);
-  }, [id]);
+  }, [id, moi.id]);
   useEffect(() => {
     if (edition) return;
-    try { if (texte.trim()) localStorage.setItem(cleBrouillon(id), texte); else localStorage.removeItem(cleBrouillon(id)); } catch { /* idem */ }
-  }, [texte, id, edition]);
+    try { if (texte.trim()) localStorage.setItem(cleBrouillon(moi.id, id), texte); else localStorage.removeItem(cleBrouillon(moi.id, id)); } catch { /* idem */ }
+  }, [texte, id, edition, moi.id]);
 
   // Adresses signées des pièces. Une coupure pendant la demande laissait les
   // photos et vocaux en rectangles vides jusqu'à la prochaine entrée (vu le
@@ -597,7 +597,7 @@ export default function Conversation({ id, moi }) {
   };
   const arreterVocal = () => { const r = enregistreur.current; if (r) { clearTimeout(r.limite); if (r.rec.state === "recording") r.rec.stop(); } };
 
-  const annulerSaisie = () => { setReponseA(null); setEdition(null); setTexte(""); mentions.vider(); try { localStorage.removeItem(cleBrouillon(id)); } catch { /* idem */ } };
+  const annulerSaisie = () => { setReponseA(null); setEdition(null); setTexte(""); mentions.vider(); try { localStorage.removeItem(cleBrouillon(moi.id, id)); } catch { /* idem */ } };
 
   const envoyer = async (e) => {
     e.preventDefault();

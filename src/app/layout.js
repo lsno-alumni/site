@@ -3,6 +3,7 @@ import SuiviNavigation from "@/components/SuiviNavigation";
 import Theme from "@/components/Theme";
 import CompleterProfil from "@/components/CompleterProfil";
 import VeilleVersion from "@/components/VeilleVersion";
+import VeilleSession from "@/components/VeilleSession";
 import SeulementBureau from "@/components/SeulementBureau";
 import ConfortBureau from "@/components/ConfortBureau";
 import { SCRIPT_INITIAL } from "@/lib/theme";
@@ -87,6 +88,8 @@ export default function RootLayout({ children }) {
         {children}
         <CompleterProfil />
         <VeilleVersion />
+        {/* appareil partagé : changement de compte, fin d'une session courte (voir lib/appareil.js) */}
+        <VeilleSession />
         {/* grand écran seulement : bouton « remonter », touche « / » pour chercher (rien sur téléphone) */}
         <SeulementBureau><ConfortBureau /></SeulementBureau>
         {/* mémorise la profondeur de navigation et les positions de défilement,

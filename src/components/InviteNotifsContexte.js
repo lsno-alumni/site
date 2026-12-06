@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Bell, Download, X } from "lucide-react";
 import { creerClientNavigateur } from "@/lib/supabase/client";
 import { pushDispo, abonnementLocal, abonner, refusLocal, CLE_INVITE_ECARTEE } from "@/lib/push";
+import { sessionCourte } from "@/lib/sessionCourte";
 import { dejaInstallee, plateforme } from "@/lib/installation";
 import { ecartee, ecarter, consommerContexte } from "@/lib/invitations";
 
@@ -23,7 +24,7 @@ export default function InviteNotifsContexte({ declencheur }) {
   useEffect(() => {
     if (!declencheur) return;
     if (typeof declencheur === "string" && !consommerContexte(declencheur)) return;
-    if (ecartee(CLE_INVITE_ECARTEE) || refusLocal()) return;
+    if (ecartee(CLE_INVITE_ECARTEE) || refusLocal() || sessionCourte()) return;   // session courte : appareil de passage
     (async () => {
       const supabase = creerClientNavigateur();
       const { data: { user } } = await supabase.auth.getUser();

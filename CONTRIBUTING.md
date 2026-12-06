@@ -175,7 +175,12 @@ messages, les médias gardés par le service worker, son rôle affiché. Tout pa
   (la veille `VeilleSession` rattrape les oublis au chargement suivant, mais trop tard pour
   le premier écran).
 - **Session courte** (`lib/sessionCourte.js`) : case « Rester connecté » décochée → deux
-  cookies, l'identifiant de la session et son heure limite (12 h, cookie de session). Le
+  cookies, l'identifiant de la session et son heure limite (12 h, cookie de session), et un
+  repère dans `sessionStorage` qui dit « cette fenêtre tient la session ». Un cookie de
+  session ne suffit pas : sur téléphone le navigateur ne se ferme jamais, et l'appli installée
+  tourne dedans. Une fenêtre rouverte sans le repère (script en ligne du `<head>`, avant le
+  premier rendu) retire l'heure limite et recharge ; dans un navigateur, un autre onglet
+  encore ouvert peut répondre « je la tiens » (BroadcastChannel). Le
   middleware la refuse sans appel réseau ; il ne regarde QUE la session dont l'identifiant
   correspond, et ne touche à aucune session sans repère. C'est un confort pour appareil
   partagé, pas une barrière : celui qui tient le téléphone déverrouillé peut retirer le repère.

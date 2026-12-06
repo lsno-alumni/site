@@ -41,7 +41,7 @@ export default function Connexion() {
   const [sansVerif, setSansVerif] = useState(false);
   // « Rester connecté sur cet appareil » (06/12) : cochée d'office — c'est le
   // comportement de toujours. Décochée, la session est courte : elle se ferme
-  // avec le navigateur, au plus tard douze heures après (lib/sessionCourte.js).
+  // avec la fenêtre (appli, onglet), au plus tard douze heures après (lib/sessionCourte.js).
   const [rester, setRester] = useState(true);
   // arrivée ici parce qu'une session courte vient de se terminer (?fin=1)
   const [finie, setFinie] = useState(false);
@@ -191,7 +191,7 @@ export default function Connexion() {
           <input type="checkbox" checked={rester} onChange={(e) => setRester(e.target.checked)} />
           <span>
             Rester connecté sur cet appareil
-            <small>À décocher sur un téléphone ou un ordinateur partagé : la session se ferme alors avec le navigateur, au plus tard 12 heures après.</small>
+            <small>À décocher sur un téléphone ou un ordinateur partagé : la session se ferme alors quand tu quittes l&apos;appli ou l&apos;onglet, au plus tard 12 heures après.</small>
           </span>
         </label>
         <Captcha onJeton={setJeton} essai={essai} onAbandon={() => setSansVerif(true)} />

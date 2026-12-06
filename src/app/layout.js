@@ -7,6 +7,7 @@ import VeilleSession from "@/components/VeilleSession";
 import SeulementBureau from "@/components/SeulementBureau";
 import ConfortBureau from "@/components/ConfortBureau";
 import { SCRIPT_INITIAL } from "@/lib/theme";
+import { SCRIPT_COURTE } from "@/lib/sessionCourte";
 import "./globals.css";
 import "./ecrans.css";
 import "./bureau.css";   // grand écran (≥ 960 px) uniquement
@@ -79,6 +80,8 @@ export default function RootLayout({ children }) {
       <head>
         {/* pose data-theme AVANT le premier rendu : pas de clignotement clair/sombre */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_INITIAL }} />
+        {/* session courte : une fenêtre rouverte (appli relancée, onglet rouvert) ne la retrouve pas — voir lib/sessionCourte.js */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_COURTE }} />
       </head>
       <body className={`${titres.variable} ${ui.variable}`}>
         <script

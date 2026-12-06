@@ -56,8 +56,8 @@ le réseau de tous se renforce.
 - **Connexion par lien email** (sans mot de passe) et **changement d'adresse email** par le
   membre lui-même depuis Mon profil, avec double confirmation
 - **Téléphone ou ordinateur partagé** : à la connexion, la case « Rester connecté sur cet
-  appareil » (cochée d'office) — décochée, la session se ferme avec le navigateur, au plus
-  tard 12 heures après. « Se déconnecter » ne ferme que l'appareil en main et n'y laisse rien
+  appareil » (cochée d'office) — décochée, la session se ferme quand on quitte l'appli ou
+  l'onglet, au plus tard 12 heures après. « Se déconnecter » ne ferme que l'appareil en main et n'y laisse rien
   du membre (notifications, brouillons, médias gardés) ; « Déconnecter tous mes appareils »
   est à part, dans Mon profil
 - **Emails et cartes de partage à la charte** : logo, thème sombre respecté, cartes d'aperçu

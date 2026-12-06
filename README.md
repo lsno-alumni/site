@@ -87,7 +87,7 @@ le réseau de tous se renforce.
   `/nouveautes` avec les gestes à connaître
 - **Gestes** : glisser-rafraîchir sur toutes les listes, feuilles glissantes pour les
   profils, offres, événements et créations, onglets qui retrouvent position et filtres
-- **Version bureau** (octobre 2026) : à partir de 1024 px de large, chaque écran a sa propre
+- **Version bureau** (octobre 2026) : à partir de 960 px de large, chaque écran a sa propre
   composition — rail de navigation à gauche (repliable, avec tous les écrans), accueil en
   double page, annuaire et offres en registre (filtres en colonne, cartes en grille), fiches en
   **panneau latéral** au lieu de la feuille, messagerie en **vue partagée** (liste | conversation),
@@ -187,7 +187,7 @@ avant d'en ajouter une.
   modèrent) → membres. Un trigger interdit l'auto-promotion.
 - **Mobile d'abord, et un vrai grand écran** : le réseau vit sur WhatsApp, sur des téléphones
   parfois en 3G. Tout écran se vérifie à **340 px** de large, et sans défilement horizontal.
-  Depuis octobre 2026, le grand écran (≥ 1024 px) a sa propre mise en page dans un seul
+  Depuis octobre 2026, le grand écran (≥ 960 px) a sa propre mise en page dans un seul
   fichier, `src/app/bureau.css`, entièrement sous une requête de média : rien de ce qu'il
   contient ne peut toucher le téléphone, et un outil le vérifie au pixel près.
 - **Fraîcheur avant tout, mais plus de rechargement brutal** : les pages dynamiques sont
@@ -210,7 +210,7 @@ src/app/            pages (App Router) : accueil, annuaire, profil, offres, cons
                     fil, publication, messages (+ groupes), questions, evenements,
                     nouveautes, mon-profil, admin, inscription, connexion, a-propos,
                     conditions… ; les dossiers @modal/(..)xxx sont les feuilles glissantes
-                    (panneaux ou fenêtres en grand écran) ; bureau.css = la mise en page ≥ 1024 px
+                    (panneaux ou fenêtres en grand écran) ; bureau.css = la mise en page ≥ 960 px
 src/app/api/push/   route d'envoi des notifications (appelée par la base)
 src/components/     composants partagés (Avatar, TabBar, FeuilleGlissante, Notifications,
                     TourNouveautes, Nouveau, Collage, Visionneuse… ; Defilable, SeulementBureau,

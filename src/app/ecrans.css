@@ -218,6 +218,10 @@
   -webkit-user-drag: none;
 }
 .polaroid.devant { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 24px 44px -18px rgba(31,34,48,.6), 0 0 0 1px rgba(var(--accent-rgb), .25); }
+/* nombre pair de cartes : la carte sans vis-à-vis est rangée derrière celle de face, plus petite, et dépasse par le haut
+   (l'origine de la transformation est sous la carte : la réduire la fait descendre de ~21 px, d'où la remontée de 34 px) */
+.polaroid.derriere { transform: translateY(-34px) scale(.9); opacity: .7; }
+.polaroid.derriere .polaroid-promo, .polaroid.derriere .polaroid-blason { opacity: 0; }   /* seule une bande dépasse : la pastille coupée en deux faisait une tache */
 :root[data-theme="sombre"] .polaroid { box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 14px 30px -18px rgba(0,0,0,.7); }
 :root[data-theme="sombre"] .polaroid.devant { box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 24px 44px -18px rgba(0,0,0,.8), 0 0 0 1px rgba(var(--accent-rgb), .35); }
 .polaroid-photo { display: block; width: 100%; height: 104px; object-fit: cover; }
@@ -695,7 +699,7 @@ details .ad-chapitre { border-bottom: 1px solid var(--ligne); }
   background: rgba(255,255,255,.96); border: 1px solid transparent; border-radius: 16px; padding: 0 16px; color: #1F2230;
 }
 .n-cherche input {
-  flex: 1; background: none; border: none; outline: none; color: var(--texte);
+  flex: 1; background: none; border: none; outline: none; color: inherit; color-scheme: light;   /* le champ est blanc dans les deux thèmes : le texte prend la couleur sombre du conteneur, pas celle du thème (en sombre, --texte est beige clair : texte invisible) ; color-scheme clair pour que la croix d'effacement et le curseur du navigateur restent sombres eux aussi */
   font-family: inherit; font-size: 14px; padding: 15px 0;
 }
 .n-cherche input::placeholder { color: var(--brume); }

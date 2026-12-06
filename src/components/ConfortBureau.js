@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { usePathname } from "next/navigation";
 
-// Chantier bureau : le confort de navigation du grand écran. Rendu seulement ≥ 1024 px
+// Chantier bureau : le confort de navigation du grand écran. Rendu seulement ≥ 960 px
 // (SeulementBureau, dans layout.js) — rien sur téléphone.
 //   - un bouton « remonter » apparaît après 600 px de défilement (annuaire de 250 fiches, conseils…)
 //   - la touche « / » met le curseur dans la recherche de l'écran (annuaire, offres, questions, messages, bibliothèque)

@@ -70,7 +70,7 @@ async function capturer(p, route, fichier) {
     try { await p.waitForLoadState("networkidle", { timeout: 15000 }); } catch { /* on continue */ }
     await p.evaluate(() => { document.documentElement.setAttribute("data-theme", localStorage.getItem("lsno-theme")); });
     await p.locator(".fiche").first().click(); await p.waitForSelector(".fg-feuille", { timeout: 60000 }); await p.waitForTimeout(2500);
-    await p.screenshot({ path: fichier, fullPage: false });   // la feuille est fixe : la fenêtre seule
+    await p.screenshot({ path: fichier, fullPage: false, timeout: 180000 });   // la feuille est fixe : la fenêtre seule
     return;
   }
   await p.goto(BASE + route, { timeout: 240000, waitUntil: "domcontentloaded" });
@@ -83,7 +83,7 @@ async function capturer(p, route, fichier) {
   // les bandeaux de chapitres se recentrent en douceur après coup : remis au début juste avant la photo
   await p.evaluate(() => document.querySelectorAll("*").forEach((el) => { if (el.scrollLeft) el.scrollLeft = 0; }));
   await p.waitForTimeout(200);
-  await p.screenshot({ path: fichier, fullPage: true });
+  await p.screenshot({ path: fichier, fullPage: true, timeout: 180000 });   // 3 min : une page de 30 000 px de haut (annuaire) dépasse les 30 s par défaut avec les versions récentes de Chromium
 }
 
 (async () => {

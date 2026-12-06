@@ -65,9 +65,13 @@ export default function Eventail({ membres }) {
           let d = i - actif;
           if (d > n / 2) d -= n;
           if (d < -n / 2) d += n;
+          // quatre cartes : celle qui n'a pas de vis-à-vis (d = n/2) se range DERRIÈRE la carte de face,
+          // sinon l'éventail penche d'un côté (une à gauche, deux à droite). À deux cartes, la seconde reste
+          // à droite comme avant : on voit mieux qu'il y a quelqu'un d'autre.
+          const derriere = n >= 4 && n % 2 === 0 && Math.abs(d) === n / 2;
           return (
-            <Link key={m.id} href={`/profil/${m.id}`} className={`polaroid${d === 0 ? " devant" : ""}`}
-              style={{ "--d": d, zIndex: 10 - Math.abs(d) }} onClick={(e) => clic(e, i)}
+            <Link key={m.id} href={`/profil/${m.id}`} className={`polaroid${d === 0 ? " devant" : ""}${derriere ? " derriere" : ""}`}
+              style={{ "--d": derriere ? 0 : d, zIndex: derriere ? 0 : 10 - Math.abs(d) }} onClick={(e) => clic(e, i)}
               aria-hidden={d !== 0} tabIndex={d === 0 ? 0 : -1} draggable={false}>
               {m.photo_url
                 ? <img className="polaroid-photo" src={m.photo_url} alt="" draggable={false} />

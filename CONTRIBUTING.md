@@ -62,7 +62,7 @@ qu'en HTTPS (ou sur `localhost`, exception des navigateurs).
 
 ```
 src/app/            pages (App Router)          src/components/  composants partagés
-src/app/bureau.css  mise en page ≥ 1024 px      src/lib/         un module par brique + Supabase
+src/app/bureau.css  mise en page ≥ 960 px       src/lib/         un module par brique + Supabase
 src/app/api/push/   envoi des notifications     outils/bureau-*  garantie « le mobile ne bouge pas »
 src/middleware.js   protection des routes       supabase/        tables, RLS, triggers, crons
 public/             images, icônes, sw.js       outils/banc/     banc d'essai + scénarios SQL
@@ -97,7 +97,7 @@ Deux réflexes utiles :
 - **Mobile d'abord** : vérifie chaque écran à **340 px** de large (outils dev → mode
   responsive). Le réseau vit sur des téléphones, parfois en 3G — pas de librairie lourde,
   pas d'image non compressée.
-- **Le grand écran ne touche jamais au téléphone** : toute règle pour ≥ 1024 px va dans
+- **Le grand écran ne touche jamais au téléphone** : toute règle pour ≥ 960 px va dans
   `src/app/bureau.css`, sous sa requête de média — jamais dans `ecrans.css` ni `globals.css`
   (section « Le grand écran » plus bas).
 - **Design sobre** : un accent, icônes Lucide (jamais d'emojis dans l'interface, sauf les
@@ -157,12 +157,12 @@ vrais membres. Règles apprises à nos dépens :
 
 ## Le grand écran (octobre 2026)
 
-Le site a une vraie version bureau à partir de **1024 px** de large : rail de navigation à
+Le site a une vraie version bureau à partir de **960 px** de large : rail de navigation à
 gauche, écrans en colonnes, fiches en panneau latéral, messagerie en vue partagée, formulaires
 en fenêtre. Elle tient en **un seul fichier**, `src/app/bureau.css`, importé après `ecrans.css`,
 et obéit à trois règles que tu dois garder :
 
-1. **Tout sous `@media (min-width: 1024px)`.** La seule chose admise hors média, c'est la
+1. **Tout sous `@media (min-width: 960px)`.** La seule chose admise hors média, c'est la
    règle de base qui cache les éléments propres au grand écran (`.bu, .bu-nav, … { display: none }`)
    et les enveloppes transparentes (`.bu-groupe`, `.bu-defil` en `display: contents`).
    `node outils/bureau-garde-css.js` le vérifie et refuse le reste : lance-le avant de proposer.

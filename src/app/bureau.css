@@ -1,6 +1,6 @@
 /* ============================================================================
-   BUREAU — le site en grand écran (≥ 1024 px). Chantier du 21/10.
-   Règle absolue : rien ici ne s'applique sous 1024 px. Les éléments propres au
+   BUREAU — le site en grand écran (≥ 960 px). Chantier du 21/10.
+   Règle absolue : rien ici ne s'applique sous 960 px. Les éléments propres au
    grand écran portent une classe « bu-… » et sont cachés par défaut (règle de
    base ci-dessous) ; tout le reste vit dans la requête de média.
    Le mobile est contrôlé au pixel près après chaque étape (outils/bureau-ref.js).
@@ -8,9 +8,9 @@
 .bu, .bu-nav, .bu-domaines, .bu-regle, .bu-pied, .bu-rail-tete { display: none; }
 .bu-groupe { display: contents; }   /* un groupe sans boîte : il ne range ses enfants en colonne qu'en grand écran */
 .bu-defil { display: contents; }    /* l'enveloppe d'une rangée qui défile : ses flèches n'existent qu'en grand écran */
-.bu-haut { display: none; }         /* le bouton « remonter » (rendu ≥ 1024 seulement, ceinture et bretelles) */
+.bu-haut { display: none; }         /* le bouton « remonter » (rendu ≥ 960 seulement, ceinture et bretelles) */
 
-@media (min-width: 1024px) {
+@media (min-width: 960px) {
   .bu { display: revert; }   /* les mots et petits éléments « bu » réapparaissent (bloc : donner leur display) */
   /* ---------- gabarit : la page n'est plus une colonne de 480 px ---------- */
   /* les très grands écrans : la largeur utile suit l'écran (1180 px jusqu'à ~1640 px de large, puis jusqu'à 1520 px) */
@@ -99,6 +99,8 @@
     grid-column: 1; grid-row: 1 / span 4; position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0;
     padding: 32px 48px 56px !important; justify-content: flex-end;
   }
+  /* fenêtre très haute (téléphone en « version ordinateur » : 980 × ~2000 px, écran pivoté) : la double page ne s'étire pas sur toute la hauteur */
+  @media (min-height: 1300px) { .page.bu-entree { min-height: 1100px; } .bu-entree .f-tete { height: 1100px; } }
   .bu-entree .f-tete::before { animation: none; transform: none; box-shadow: inset -14px 0 28px -14px rgba(0,0,0,.45); }
   .bu-entree .f-tete::after { background: linear-gradient(180deg, rgba(var(--voile-rgb), .1) 0%, rgba(var(--voile-rgb), .25) 50%, rgba(var(--voile-rgb), .8) 100%); }
   .bu-entree .f-tete .retour, .bu-entree .f-tete > a:first-child, .bu-entree .f-tete > button:first-child { position: absolute; top: 28px; left: 48px; }
@@ -270,6 +272,7 @@
   .bu-annuaire .puce { font-size: 12.5px; padding: 7px 12px; }
   /* la grille des fiches, deux, trois ou quatre colonnes selon la place */
   .bu-annuaire .n-liste { grid-column: 2; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-content: start; }
+  @media (max-width: 1099px) { .bu-annuaire .n-liste { grid-template-columns: minmax(0, 1fr); } }   /* 960 à 1099 px (téléphone en « version ordinateur ») : deux colonnes de 236 px coupaient les noms sur trois lignes */
   @media (min-width: 1360px) { .bu-annuaire .n-liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 1800px) { .bu-annuaire .n-liste { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .bu-annuaire .n-lettre { grid-column: 1 / -1; padding: 12px 2px 6px; position: sticky; top: 0; z-index: 4;
@@ -685,12 +688,14 @@
   .bu-accueil .pied-public > .ecusson, .bu-accueil .pied-public > .tagline, .bu-accueil .pied-public > p { display: none; }
 }
 
-@media (min-width: 1024px) and (max-width: 1199px) {
+@media (min-width: 960px) and (max-width: 1199px) {
   .bu-accueil .bu-nav a[href="/a-propos"] { display: none; }
+  /* « Qui fait quoi ? » : à quatre colonnes les noms longs touchaient le compteur (téléphone en « version ordinateur » = 980 px) */
+  .bu-accueil .bu-domaines { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ---------- l'arrivée sur la page (grand écran, et seulement si le système autorise les animations) ---------- */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
   @keyframes bu-monte { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
   @keyframes bu-tampon {
     0%   { opacity: 0; transform: rotate(var(--r)) translateX(var(--dx)) scale(1.4); }
@@ -721,7 +726,7 @@
   }
 }
 
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
   .bu-entree .f-tete h1, .bu-entree .f-tete p { animation: bu-monte .8s cubic-bezier(.22,1,.36,1) both; }
   .bu-entree .f-tete p { animation-delay: .15s; }
   .bu-entree .f-tete + .f-corps, .bu-entree .f-tete + .succes, .bu-entree .f-tete + .f-prog, .bu-entree .f-prog + .f-corps, .bu-entree .f-prog + .succes {
@@ -730,7 +735,7 @@
   .bu-entree .f-preuve { animation: bu-monte .8s cubic-bezier(.22,1,.36,1) .5s both; }
 }
 
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
   /* chaque écran arrive en fondu léger, et ses premières cartes se posent en escalier */
   /* opacité seule : un déplacement sur <main> en ferait le conteneur des éléments fixes qu'il abrite (rail, plume, barre d'enregistrement) */
   .page.avec-tabbar, .page.bu-conv { animation: bu-page .32s ease-out backwards; }

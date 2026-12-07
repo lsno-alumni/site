@@ -36,28 +36,23 @@ export function MotOccasion() {
   ));
 }
 
-// le visuel officiel de l'occasion, s'il y en a un. « photo » : posé sur la photo de l'accueil public — juste au-dessus
-// des mots sur téléphone, la pastille centrée sous lui (occasions.css), sur la moitié basse de la photo en grand écran (bureau.css) ; « carte » : en
-// tête de la carte, là où il n'est pas sur la photo (accueil membre).
-export function VisuelOccasion({ ou = "photo" }) {
-  return occasionsProches().filter((o) => o.visuel).map((o) => <ImageVisuel key={o.id} o={o} ou={ou} racine />);
-}
-function ImageVisuel({ o, ou, racine = false }) {
-  return (
+// le visuel officiel de l'occasion, s'il y en a un : posé sur la photo des deux accueils. Téléphone : dans le flux,
+// juste au-dessus des mots, la pastille centrée sous lui (occasions.css). Grand écran : sur la photo (bureau.css).
+export function VisuelOccasion() {
+  return occasionsProches().filter((o) => o.visuel).map((o) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className={`oc-visuel oc-visuel-${ou}${racine ? ` oc-${o.id}` : ""}`} src={o.visuel.src} alt={o.visuel.alt}
-      width={o.visuel.largeur} height={o.visuel.hauteur} loading="lazy" decoding="async" draggable={false} />
-  );
+    <img key={o.id} className={`oc-visuel oc-${o.id}`} src={o.visuel.src} alt={o.visuel.alt}
+      width={o.visuel.largeur} height={o.visuel.hauteur} decoding="async" draggable={false} />
+  ));
 }
 
-// la carte : le visuel, la date, le thème, le salut de l'Amicale, puis l'emblème et la devise
-export function CarteOccasion({ visuel = true }) {
+// la carte : la date, le thème, le salut de l'Amicale, puis l'emblème et la devise
+export function CarteOccasion() {
   return occasionsProches().map((o) => (
     <section key={o.id} className={`oc-carte oc-${o.id}`} aria-label={o.nom}>
       <div className="oc-lisiere" aria-hidden />
       <div className="oc-corps">
         <div>
-          {visuel && o.visuel && <ImageVisuel o={o} ou="carte" />}
           <small>{o.date}</small>
           <h2>{o.titre[0]} <em>{o.titre[1]}</em></h2>
           {o.theme && (

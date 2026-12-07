@@ -47,7 +47,7 @@ export default async function Accueil() {
             <ChoixTheme compact />
           </nav>
         </div>
-        <VisuelOccasion ou="photo" />
+        <VisuelOccasion />
         <MotOccasion />
         <p className="tagline">
           {stats.anciens} ancien{stats.anciens > 1 ? "s" : ""} · {stats.pays} pays
@@ -66,7 +66,7 @@ export default async function Accueil() {
         <div className="a-stat"><b><Compteur valeur={stats.pays} /></b><span>pays</span></div>
         <div className="a-stat"><b><Compteur valeur={stats.promotions} /></b><span>promotions</span></div>
       </div>
-      <CarteOccasion visuel={false} />   {/* le visuel officiel est déjà sur la photo */}
+      <CarteOccasion />
       {/* grand écran : la règle des promotions, de la première à aujourd'hui (P1 = entrée 2017, bac 2020) */}
       <div className="bu-regle" aria-label="Les promotions">
         <span className="bu-regle-titre">Les promotions</span>

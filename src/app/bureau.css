@@ -763,12 +763,21 @@
   .bu-accueil > .oc-carte { margin: 36px 48px 30px; }
   /* accueil public : le visuel officiel posé sur la photo, de son bas jusqu'à mi-hauteur, au-dessus du voile ; un halo clair
      garde lisibles ses lettres noires. [data-occasion] obligatoire : sans lui, cette règle le montrerait hors période. */
-  [data-occasion] .bu-accueil .a-hero > .oc-visuel-photo {
+  [data-occasion] .bu-accueil .a-hero > .oc-visuel {
     display: block; position: absolute; left: 77.5%; bottom: 3%; height: 50%; width: auto; max-width: 42%; margin: 0; object-fit: contain; object-position: 50% 100%;
     transform: translateX(-50%); z-index: 1; pointer-events: none; user-select: none;
     filter: drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(255,255,255,.6));
   }
-  .oc-visuel-carte { width: 210px; margin: 0 0 16px; }
+  /* accueil membre : le visuel sur la photo de l'en-tête, à droite du monument, de la base jusqu'aux deux tiers ; les mots
+     restent à gauche. Même halo, même obligation de [data-occasion]. */
+  [data-occasion] .bu-accueil-membre .am-tete > .oc-visuel {
+    display: block; position: absolute; right: 44px; bottom: 22px; height: 62%; width: auto; max-width: 27%; margin: 0; object-fit: contain; object-position: 100% 100%;
+    z-index: 1; pointer-events: none; user-select: none;
+    filter: drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(255,255,255,.6));
+  }
+  /* … et tout ce qui le suit dans l'en-tête lui laisse sa place à droite : un prénom long ou le lien « Validation »
+     des admins passent à la ligne au lieu de glisser dessous (fenêtre étroite) */
+  [data-occasion] .bu-accueil-membre .am-tete > .oc-visuel ~ * { margin-right: calc(27% + 56px); }
   /* accueil membre : la carte sous l'en-tête, sur toute la largeur */
   .bu-accueil-membre .gr-zone > .oc-carte { grid-column: 1 / -1; order: -2; margin: 8px 0 18px; }
   .bu-accueil-membre .am-tete > .oc-mot { margin: 36px 0 0; }

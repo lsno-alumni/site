@@ -226,8 +226,8 @@ page à l'ouverture suivante. Sans réponse de la base, le décor suit la date.
 3. les images dans `public/img/occasions/` (deux cadrages : vertical pour l'accueil public,
    large pour l'en-tête de l'accueil membre ; viser 150 Ko au plus chacune) ;
    - facultatif : le visuel officiel de l'occasion (champ `visuel` de l'entrée : fichier sans
-     fond, largeur, hauteur, texte de remplacement). Il se pose sur la photo de l'accueil public
-     et en tête de la carte à l'accueil membre ; sans ce champ, rien ne s'affiche à sa place.
+     fond, largeur, hauteur, texte de remplacement). Il se pose sur la photo des deux accueils
+     (au-dessus des mots sur téléphone, sur la photo en grand écran) ; sans ce champ, rien ne s'affiche à sa place.
      Les champs `theme`, `embleme` et `devise` sont facultatifs de la même façon ;
 4. vérifier sur une version compilée, téléphone et grand écran, thèmes clair et sombre, en
    avançant l'horloge du navigateur (Playwright : `page.clock.install`) pour la veille, le

@@ -37,8 +37,8 @@ export const OCCASIONS = [
     // deux symboles officiels de l'État (article 34 de la Constitution) : le drapeau et la devise.
     // Pas les armoiries : voir CONTRIBUTING.md, « Le décor d'occasion ».
     embleme: "drapeau-bf",
-    // le visuel officiel de la célébration 2026 (Comité national d'organisation), sans fond : posé sur la photo de
-    // l'accueil public, en tête de la carte à l'accueil membre. Fichier fourni par l'administrateur — voir CONTRIBUTING.md.
+    // le visuel officiel de la célébration 2026 (Comité national d'organisation), sans fond : posé sur la photo des
+    // deux accueils. Fichier fourni par l'administrateur — voir CONTRIBUTING.md.
     visuel: { src: "/img/occasions/11-decembre-visuel.webp", largeur: 1000, hauteur: 813, alt: "Visuel officiel du 11-Décembre 2026 : Célébration de l’Indépendance, Burkina Faso" },
     devise: "La Patrie ou la Mort, nous Vaincrons",   // loi constitutionnelle n°033-2024/ALT du 29 octobre 2024
   },

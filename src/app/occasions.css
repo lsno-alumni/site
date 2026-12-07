@@ -64,18 +64,16 @@ html:not([data-occasion="11-decembre"]) .oc-11-decembre { display: none; }
 .oc-carte p { margin: 0; color: var(--texte-2); font-size: 13.5px; line-height: 1.55; }
 .oc-carte .oc-theme { margin: 0 0 10px; font-family: var(--font-titres), serif; font-style: italic; font-size: 15.5px; line-height: 1.45; color: var(--texte); text-wrap: pretty; }
 .oc-theme span { display: block; margin-bottom: 3px; font-family: var(--font-ui), sans-serif; font-style: normal; font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--texte-2); }
-/* le visuel officiel de l'occasion. Accueil public : sur la photo, DANS LE FLUX, juste au-dessus des mots — il se pose
-   sur le monument et ne passe jamais sous le titre, quelle que soit la hauteur du texte ; la pastille de date se centre
-   sous lui ; un halo clair garde lisibles ses lettres noires. Accueil membre : en tête de la carte (en thème sombre, sur
-   un fond blanc). Emplacement et taille décidés par l'administrateur le 07/12/2026. */
-.oc-visuel { height: auto; }
-.oc-visuel-photo {
-  display: block; align-self: center; width: auto; max-width: 100%; height: clamp(96px, 17.5vh, 148px); height: clamp(96px, 17.5svh, 148px); margin: 0 0 14px;
+/* le visuel officiel de l'occasion, sur la photo des deux accueils. Téléphone : DANS LE FLUX, juste au-dessus des mots —
+   il se pose sur le monument et ne passe jamais sous le titre, quelle que soit la hauteur du texte ; la pastille de date
+   se centre sous lui ; un halo clair garde lisibles ses lettres noires. Grand écran : bureau.css.
+   Emplacement et taille décidés par l'administrateur le 07/12/2026. */
+.oc-visuel {
+  display: block; width: auto; max-width: 100%; height: clamp(96px, 17.5vh, 148px); height: clamp(96px, 17.5svh, 148px); margin: 0 auto 14px;
   pointer-events: none; user-select: none; filter: drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 12px rgba(255,255,255,.55));
 }
-.oc-visuel-carte { display: block; width: 64%; max-width: 250px; margin: 2px auto 16px; }
-.a-hero > .oc-mot { align-self: center; }   /* accueil public : la pastille centrée avec le visuel (le grand écran la replace, bureau.css) */
-:root[data-theme="sombre"] .oc-visuel-carte { box-sizing: border-box; padding: 14px 16px 10px; border-radius: 14px; background: #fff; }
+.am-tete > .oc-visuel { height: clamp(84px, 13vh, 112px); height: clamp(84px, 13svh, 112px); margin-bottom: 12px; }   /* accueil membre : en-tête plus court */
+.oc-visuel + .oc-mot { margin-left: auto; margin-right: auto; }   /* la pastille centrée avec le visuel (le grand écran la replace, bureau.css) */
 /* l'emblème et la devise de l'occasion (11-Décembre : le drapeau et la devise nationale) */
 .oc-nation { display: flex; align-items: center; gap: 16px; margin: 14px 0 12px; padding-top: 14px; border-top: 1px solid var(--ligne); }
 .oc-drapeau { flex: none; display: block; width: 72px; height: 48px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(var(--texte-rgb), .14), 0 6px 14px -8px rgba(0,0,0,.5); }

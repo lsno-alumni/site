@@ -17,7 +17,7 @@ import IconeDomaine from "@/components/IconeDomaine";
 import Roue3D from "@/components/Roue3D";
 import NuagePays from "@/components/NuagePays";
 import Eventail from "@/components/Eventail";
-import { RubanOccasion, MotOccasion, CarteOccasion } from "@/components/DecorOccasion";
+import { RubanOccasion, MotOccasion, CarteOccasion, VisuelOccasion } from "@/components/DecorOccasion";
 import { DOMAINES, nomDomaine, tauxCompletion } from "@/lib/donnees";
 
 const TYPES_OFFRE = {
@@ -52,6 +52,7 @@ export default function AccueilMembre({ moi, donnees }) {
           </div>
           <ChoixTheme />
         </div>
+        <VisuelOccasion />
         <MotOccasion />
         <h1><Salutation prenom={moi.prenom} /></h1>
         <p className="am-sous">Que peut le réseau pour toi aujourd&apos;hui ?</p>

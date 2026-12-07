@@ -11,8 +11,8 @@ html:not([data-occasion="11-decembre"]) .oc-11-decembre { display: none; }
 /* ---------- une occasion = trois couleurs et ses photos ---------- */
 /* 11-Décembre : rouge, jaune-or et vert du drapeau (la Constitution nomme les couleurs sans en fixer la teinte) */
 [data-occasion="11-decembre"] { --oc-1: #D8232A; --oc-2: #FCD116; --oc-2-rgb: 252, 209, 22; --oc-3: #0B8F47; }
-/* son médaillon pour le liseré des autres pages : le même que celui du ruban des accueils (rouge en haut, vert en bas,
-   étoile jaune-or), en image — un fond ne peut pas lire --oc-1/2/3, les teintes y sont donc recopiées */
+/* son médaillon pour le liseré des autres pages et la lisière de la carte ou du carnet : le même que celui du ruban des
+   accueils (rouge en haut, vert en bas, étoile jaune-or), en image — un fond ne peut pas lire --oc-1/2/3, les teintes y sont donc recopiées */
 [data-occasion="11-decembre"] { --oc-medaillon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23F3E3CF'/%3E%3Cpath d='M2 12a10 10 0 0 1 20 0z' fill='%23D8232A'/%3E%3Cpath d='M2 12a10 10 0 0 0 20 0z' fill='%230B8F47'/%3E%3Cpath fill='%23FCD116' d='M12 5.4L13.48 9.96L18.28 9.96L14.4 12.78L15.88 17.34L12 14.52L8.12 17.34L9.6 12.78L5.72 9.96L10.52 9.96z'/%3E%3C/svg%3E"); }
 /* le Monument des Héros nationaux (Ouagadougou) à la place de la photo d'accueil — photo « The black photographer », Wikimedia Commons, CC0 */
 [data-occasion="11-decembre"] .a-hero::before { background-image: url("/img/occasions/11-decembre.jpg"); background-position: 50% 12%; }
@@ -54,6 +54,7 @@ html:not([data-occasion="11-decembre"]) .oc-11-decembre { display: none; }
 .oc-lisiere {
   height: 9px;
   background:
+    var(--oc-medaillon, none) 50% 50% / 9px 9px no-repeat,
     repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, rgba(0,0,0,.10) 1px 3px),
     linear-gradient(180deg, var(--oc-1) 0 4px, var(--oc-2) 4px 5px, var(--oc-3) 5px 9px);
 }
@@ -116,10 +117,11 @@ html:not([data-occasion="11-decembre"]) .oc-11-decembre { display: none; }
 .bn[data-reste="1"] .bn-page.est-visible { box-shadow: 0 3px 0 -1px var(--bn-pli), 0 3px 0 0 rgba(var(--texte-rgb), .18), 0 22px 26px -16px rgba(0,0,0,.42); }
 .bn[data-reste="0"] .bn-page.est-visible { box-shadow: 0 22px 26px -16px rgba(0,0,0,.42); }
 .bn-copie { visibility: visible; position: absolute; left: 0; margin: 0; box-shadow: none; }
-/* chaque feuille porte en tête la lisière tissée de l'occasion : c'est par là qu'elle est collée */
+/* chaque feuille porte en tête la lisière tissée de l'occasion, son médaillon au milieu : c'est par là qu'elle est collée */
 .bn-page::before {
   content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 10px; border-radius: 2px 2px 0 0;
   background:
+    var(--oc-medaillon, none) 50% 50% / 10px 10px no-repeat,
     repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, rgba(0,0,0,.10) 1px 3px),
     linear-gradient(180deg, var(--oc-1) 0 4.5px, var(--oc-2) 4.5px 5.5px, var(--oc-3) 5.5px 10px);
   box-shadow: 0 1px 2px rgba(0,0,0,.22);

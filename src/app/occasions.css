@@ -1,0 +1,105 @@
+/* ============================================================
+   Décor d'occasion (calendrier et principe : src/lib/occasions.js)
+   Tout est rangé sous [data-occasion], attribut posé sur <html> pendant
+   la période seulement : hors période, rien d'ici ne s'applique.
+   Les règles du grand écran sont dans bureau.css, comme le reste.
+   ============================================================ */
+
+/* les éléments du décor sont écrits dans la page à un jour près : invisibles sans l'attribut */
+html:not([data-occasion="11-decembre"]) .oc-11-decembre { display: none; }
+
+/* ---------- une occasion = trois couleurs et ses photos ---------- */
+/* 11-Décembre : rouge, jaune-or et vert du drapeau (la Constitution nomme les couleurs sans en fixer la teinte) */
+[data-occasion="11-decembre"] { --oc-1: #D8232A; --oc-2: #FCD116; --oc-2-rgb: 252, 209, 22; --oc-3: #0B8F47; }
+/* son médaillon pour le liseré des autres pages : le même que celui du ruban des accueils (rouge en haut, vert en bas,
+   étoile jaune-or), en image — un fond ne peut pas lire --oc-1/2/3, les teintes y sont donc recopiées */
+[data-occasion="11-decembre"] { --oc-medaillon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23F3E3CF'/%3E%3Cpath d='M2 12a10 10 0 0 1 20 0z' fill='%23D8232A'/%3E%3Cpath d='M2 12a10 10 0 0 0 20 0z' fill='%230B8F47'/%3E%3Cpath fill='%23FCD116' d='M12 5.4L13.48 9.96L18.28 9.96L14.4 12.78L15.88 17.34L12 14.52L8.12 17.34L9.6 12.78L5.72 9.96L10.52 9.96z'/%3E%3C/svg%3E"); }
+/* le Monument des Héros nationaux (Ouagadougou) à la place de la photo d'accueil — photo « The black photographer », Wikimedia Commons, CC0 */
+[data-occasion="11-decembre"] .a-hero::before { background-image: url("/img/occasions/11-decembre.jpg"); background-position: 50% 12%; }
+[data-occasion="11-decembre"] .am-tete::before { background-image: url("/img/occasions/11-decembre-large.jpg"); background-position: 50% 34%; }
+
+/* ---------- le ruban tissé (accueils) : trois bandes, fils de trame visibles, lisières claires ---------- */
+.oc-ruban {
+  position: absolute; left: 0; right: 0; top: 0; height: 12px; z-index: 6; pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, rgba(0,0,0,.10) 1px 3px),
+    linear-gradient(180deg, #F3E3CF 0 1px, var(--oc-1) 1px 5px, var(--oc-2) 5px 7px, var(--oc-3) 7px 11px, #F3E3CF 11px 12px);
+  box-shadow: 0 2px 10px rgba(0,0,0,.35);
+}
+/* le médaillon au milieu du ruban : moitié haute de la première couleur, moitié basse de la troisième, l'étoile de la
+   deuxième — pour le 11-Décembre, le drapeau en rond (idée de l'administrateur, 07/12/2026). Il tient dans la
+   hauteur du ruban, sans en déborder. */
+.oc-ruban i {
+  box-sizing: border-box; position: absolute; left: 50%; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  display: grid; place-items: center; background: linear-gradient(180deg, var(--oc-1) 0 50%, var(--oc-3) 50% 100%); color: var(--oc-2);
+  border: 1px solid #F3E3CF;
+}
+[data-occasion] .a-hero .a-nav { margin-top: 14px; }   /* la navigation passe sous le ruban */
+/* le blason cerclé des trois couleurs */
+[data-occasion] .a-hero .sceau, [data-occasion] .am-tete .sceau { border-color: #F3E3CF; box-shadow: 0 0 0 2px var(--oc-1), 0 0 0 4px var(--oc-2), 0 0 0 6px var(--oc-3); }
+[data-occasion] .a-hero .a-marque, [data-occasion] .am-tete .a-marque { gap: 14px; padding-left: 6px; }
+
+/* ---------- la pastille de date, posée sur la photo ---------- */
+.oc-mot {
+  display: flex; width: fit-content; max-width: 100%; align-items: center; margin: 0 0 12px; padding: 6px 14px;
+  border-radius: 999px; background: rgba(10, 14, 24, .5); border: 1px solid rgba(var(--oc-2-rgb), .6); backdrop-filter: blur(6px);
+  color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.3;
+}
+
+/* ---------- la carte de l'occasion ---------- */
+.oc-carte {
+  position: relative; overflow: hidden; margin: 22px 16px 6px; border-radius: 18px; border: 1px solid var(--ligne);
+  background-color: var(--carte); background-image: var(--kraft); background-size: 420px auto; background-blend-mode: var(--kraft-melange);
+}
+.oc-lisiere {
+  height: 9px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, rgba(0,0,0,.10) 1px 3px),
+    linear-gradient(180deg, var(--oc-1) 0 4px, var(--oc-2) 4px 5px, var(--oc-3) 5px 9px);
+}
+.oc-corps { padding: 16px 18px 6px; }
+.oc-carte small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--bleu-texte); }
+.oc-carte h2 { margin: 6px 0 8px; font-size: 24px; line-height: 1.1; }
+.oc-carte h2 em { font-style: italic; color: var(--bleu-texte); }
+.oc-carte p { margin: 0; color: var(--texte-2); font-size: 13.5px; line-height: 1.55; }
+.oc-carte .oc-theme { margin: 0 0 10px; font-family: var(--font-titres), serif; font-style: italic; font-size: 15.5px; line-height: 1.45; color: var(--texte); text-wrap: pretty; }
+.oc-theme span { display: block; margin-bottom: 3px; font-family: var(--font-ui), sans-serif; font-style: normal; font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--texte-2); }
+/* le visuel officiel de l'occasion. Accueil public : sur la photo, DANS LE FLUX, juste au-dessus des mots — il se pose
+   sur le monument et ne passe jamais sous le titre, quelle que soit la hauteur du texte ; la pastille de date se centre
+   sous lui ; un halo clair garde lisibles ses lettres noires. Accueil membre : en tête de la carte (en thème sombre, sur
+   un fond blanc). Emplacement et taille décidés par l'administrateur le 07/12/2026. */
+.oc-visuel { height: auto; }
+.oc-visuel-photo {
+  display: block; align-self: center; width: auto; max-width: 100%; height: clamp(96px, 17.5vh, 148px); height: clamp(96px, 17.5svh, 148px); margin: 0 0 14px;
+  pointer-events: none; user-select: none; filter: drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 12px rgba(255,255,255,.55));
+}
+.oc-visuel-carte { display: block; width: 64%; max-width: 250px; margin: 2px auto 16px; }
+.a-hero > .oc-mot { align-self: center; }   /* accueil public : la pastille centrée avec le visuel (le grand écran la replace, bureau.css) */
+:root[data-theme="sombre"] .oc-visuel-carte { box-sizing: border-box; padding: 14px 16px 10px; border-radius: 14px; background: #fff; }
+/* l'emblème et la devise de l'occasion (11-Décembre : le drapeau et la devise nationale) */
+.oc-nation { display: flex; align-items: center; gap: 16px; margin: 14px 0 12px; padding-top: 14px; border-top: 1px solid var(--ligne); }
+.oc-drapeau { flex: none; display: block; width: 72px; height: 48px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(var(--texte-rgb), .14), 0 6px 14px -8px rgba(0,0,0,.5); }
+.oc-carte .oc-devise { font-family: var(--font-titres), serif; font-size: 17px; line-height: 1.3; color: var(--texte); text-wrap: balance; }
+/* frise de triangles : la géométrie des murs peints kassena, sans en copier les motifs */
+.oc-frise {
+  height: 10px; opacity: .55;
+  background:
+    linear-gradient(135deg, var(--bleu-texte) 25%, transparent 25%) 0 0 / 14px 10px,
+    linear-gradient(225deg, var(--bleu-texte) 25%, transparent 25%) 0 0 / 14px 10px;
+}
+
+/* ---------- les autres pages : un liseré tissé en haut de l'en-tête, avec le médaillon de l'occasion au milieu ---------- */
+/* pas dans la messagerie ni dans l'espace Validation ; les formulaires (.f-tete) ne sont pas concernés.
+   --oc-lisere est lu par .n-tete::after (ecrans.css), dont le voile déborde de 3 px : d'où le décalage. */
+[data-occasion] .n-tete:not(.tete-messages):not(.ad-tete) {
+  --oc-lisere:
+    var(--oc-medaillon, none) 50% 3px / 6px 6px no-repeat,
+    repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, rgba(0,0,0,.10) 1px 3px) 0 3px / 100% 6px no-repeat,
+    linear-gradient(180deg, var(--oc-1) 0 2.5px, var(--oc-2) 2.5px 3.5px, var(--oc-3) 3.5px 6px) 0 3px / 100% 6px no-repeat;
+}
+
+/* 11-Décembre, téléphone : le monument est clair là où se posent les mots — le voile de la photo se referme plus tôt.
+   Le grand écran garde le sien (bureau.css) : les mots y sont sur le papier, pas sur la photo. */
+[data-occasion="11-decembre"] .a-hero::after {
+  background: linear-gradient(180deg, rgba(var(--voile-rgb), .35) 0%, rgba(var(--voile-rgb), .04) 26%, rgba(var(--voile-rgb), .52) 54%, rgba(var(--voile-rgb), .93) 100%);
+}

@@ -7,6 +7,7 @@ import IconeDomaine from "@/components/IconeDomaine";
 import Roue3D from "@/components/Roue3D";
 import ChoixTheme from "@/components/ChoixTheme";
 import NuagePays from "@/components/NuagePays";
+import { RubanOccasion, MotOccasion, CarteOccasion, VisuelOccasion } from "@/components/DecorOccasion";
 import { DOMAINES, PAYS } from "@/lib/donnees";
 import { statsPubliques, utilisateurCourant, donneesAccueilMembre } from "@/lib/api";
 import AccueilMembre from "./AccueilMembre";
@@ -31,6 +32,7 @@ export default async function Accueil() {
   return (
     <main className="page bu-accueil">
       <header className="a-hero">
+        <RubanOccasion />   {/* décor d'occasion : invisible hors période (lib/occasions.js) */}
         <Poussiere />
         <div className="a-nav">
           <div className="a-marque">
@@ -45,6 +47,8 @@ export default async function Accueil() {
             <ChoixTheme compact />
           </nav>
         </div>
+        <VisuelOccasion ou="photo" />
+        <MotOccasion />
         <p className="tagline">
           {stats.anciens} ancien{stats.anciens > 1 ? "s" : ""} · {stats.pays} pays
         </p>
@@ -62,6 +66,7 @@ export default async function Accueil() {
         <div className="a-stat"><b><Compteur valeur={stats.pays} /></b><span>pays</span></div>
         <div className="a-stat"><b><Compteur valeur={stats.promotions} /></b><span>promotions</span></div>
       </div>
+      <CarteOccasion visuel={false} />   {/* le visuel officiel est déjà sur la photo */}
       {/* grand écran : la règle des promotions, de la première à aujourd'hui (P1 = entrée 2017, bac 2020) */}
       <div className="bu-regle" aria-label="Les promotions">
         <span className="bu-regle-titre">Les promotions</span>

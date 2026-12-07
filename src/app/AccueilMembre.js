@@ -17,6 +17,7 @@ import IconeDomaine from "@/components/IconeDomaine";
 import Roue3D from "@/components/Roue3D";
 import NuagePays from "@/components/NuagePays";
 import Eventail from "@/components/Eventail";
+import { RubanOccasion, MotOccasion, CarteOccasion } from "@/components/DecorOccasion";
 import { DOMAINES, nomDomaine, tauxCompletion } from "@/lib/donnees";
 
 const TYPES_OFFRE = {
@@ -44,12 +45,14 @@ export default function AccueilMembre({ moi, donnees }) {
     <main className="page avec-tabbar bu-accueil-membre">
     <RafraichirPage>
       <header className="am-tete">
+        <RubanOccasion />   {/* décor d'occasion : invisible hors période (lib/occasions.js) */}
         <div className="am-haut">
           <div className="a-marque">
             <img className="sceau" src="/img/logo.jpg" alt="Blason du LSNO" /> LSNO Amicale
           </div>
           <ChoixTheme />
         </div>
+        <MotOccasion />
         <h1><Salutation prenom={moi.prenom} /></h1>
         <p className="am-sous">Que peut le réseau pour toi aujourd&apos;hui ?</p>
 
@@ -72,6 +75,7 @@ export default function AccueilMembre({ moi, donnees }) {
           </Link>
         )}
       </header>
+      <CarteOccasion />
 
       {/* grand écran : ces blocs forment la colonne de droite (sur mobile, un simple conteneur sans style) */}
       <div className="bu-cote">

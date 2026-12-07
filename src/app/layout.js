@@ -4,12 +4,15 @@ import Theme from "@/components/Theme";
 import CompleterProfil from "@/components/CompleterProfil";
 import VeilleVersion from "@/components/VeilleVersion";
 import VeilleSession from "@/components/VeilleSession";
+import VeilleOccasion from "@/components/VeilleOccasion";
 import SeulementBureau from "@/components/SeulementBureau";
 import ConfortBureau from "@/components/ConfortBureau";
 import { SCRIPT_INITIAL } from "@/lib/theme";
 import { SCRIPT_COURTE } from "@/lib/sessionCourte";
+import { SCRIPT_OCCASION } from "@/lib/occasions";
 import "./globals.css";
 import "./ecrans.css";
+import "./occasions.css";   // décor d'occasion : rien ne s'applique hors période (voir lib/occasions.js)
 import "./bureau.css";   // grand écran (≥ 960 px) uniquement
 
 const titres = Fraunces({
@@ -82,6 +85,8 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_INITIAL }} />
         {/* session courte : une fenêtre rouverte (appli relancée, onglet rouvert) ne la retrouve pas — voir lib/sessionCourte.js */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_COURTE }} />
+        {/* décor d'occasion : pose data-occasion AVANT le premier rendu, pendant la période seulement — voir lib/occasions.js */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_OCCASION }} />
       </head>
       <body className={`${titres.variable} ${ui.variable}`}>
         <script
@@ -93,6 +98,8 @@ export default function RootLayout({ children }) {
         <VeilleVersion />
         {/* appareil partagé : changement de compte, fin d'une session courte (voir lib/appareil.js) */}
         <VeilleSession />
+        {/* décor d'occasion : un administrateur peut le retirer (interrupteur lu après le rendu) */}
+        <VeilleOccasion />
         {/* grand écran seulement : bouton « remonter », touche « / » pour chercher (rien sur téléphone) */}
         <SeulementBureau><ConfortBureau /></SeulementBureau>
         {/* mémorise la profondeur de navigation et les positions de défilement,

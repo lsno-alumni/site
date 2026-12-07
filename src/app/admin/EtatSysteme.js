@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { texteErreur } from "@/lib/erreurs";
 import { creerClientNavigateur } from "@/lib/supabase/client";
+import { REGLAGE as CLE_DECOR, OCCASIONS, occasionLe, poserDecor } from "@/lib/occasions";   // décor d'occasion : permis ou retiré (migration 87)
 import ComptesEssai from "./ComptesEssai";
 
 // Tableau de bord lecture seule : les tâches automatiques tournent-elles ?
@@ -102,6 +103,7 @@ export default function EtatSysteme() {
   const [emailsAdmins, setEmailsAdmins] = useState(null); // null = réglage absent
   const [pushAdmins, setPushAdmins] = useState(null);     // idem (migration 45)
   const [modeEssai, setModeEssai] = useState(null);       // idem (migration 63)
+  const [decor, setDecor] = useState(null);               // idem (migration 87)
   const [bascule, setBascule] = useState("");             // clé en cours de bascule
   const [testPush, setTestPush] = useState("");
   // liste de comptes dépliée : null = aucune ; sinon { quoi, donnees } avec
@@ -110,12 +112,13 @@ export default function EtatSysteme() {
 
   useEffect(() => {
     supabase.rpc("admin_etat_systeme").then(({ data }) => setEtat(data ?? false));
-    supabase.from("reglages").select("cle, actif").in("cle", [CLE_EMAILS, CLE_PUSH, CLE_ESSAI])
+    supabase.from("reglages").select("cle, actif").in("cle", [CLE_EMAILS, CLE_PUSH, CLE_ESSAI, CLE_DECOR])
       .then(({ data }) => {
         const lu = (cle) => (data ?? []).find((r) => r.cle === cle);
         setEmailsAdmins(lu(CLE_EMAILS) ? lu(CLE_EMAILS).actif : null);
         setPushAdmins(lu(CLE_PUSH) ? lu(CLE_PUSH).actif : null);
         setModeEssai(lu(CLE_ESSAI) ? lu(CLE_ESSAI).actif : null);
+        setDecor(lu(CLE_DECOR) ? lu(CLE_DECOR).actif : null);
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -125,8 +128,14 @@ export default function EtatSysteme() {
     const { error } = await supabase.from("reglages")
       .update({ actif: !valeur, maj_le: new Date().toISOString() }).eq("cle", cle);
     if (!error) poser((v) => !v);
+    if (!error && cle === CLE_DECOR) poserDecor(!valeur);   // l'appareil de l'admin suit tout de suite ; les autres à leur prochaine ouverture
     setBascule("");
   };
+
+  // décor d'occasion : ce que l'interrupteur commande aujourd'hui
+  const occasion = occasionLe();
+  const aVenir = OCCASIONS.filter((o) => o.debut > new Date().toISOString().slice(0, 10)).sort((a, b) => a.debut.localeCompare(b.debut))[0];
+  const jourMois = (iso) => `${Number(iso.slice(8))}/${iso.slice(5, 7)}`;
 
   const ouvrirListe = async (quoi) => {
     if (liste?.quoi === quoi) { setListe(null); return; }
@@ -321,6 +330,30 @@ export default function EtatSysteme() {
           <p style={{ fontSize: 12, color: "var(--brume)", margin: 0, lineHeight: 1.5 }}>{testPush}</p>
         )}
       </div>
+
+      {/* Décor d'occasion : le calendrier (lib/occasions.js) décide des dates ;
+          cet interrupteur permet de le retirer sans attendre un déploiement. */}
+      {decor !== null && (
+        <div className="carte-sombre" style={{ padding: 14, marginTop: 12, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <span style={{ flex: 1, minWidth: 190, fontSize: 13 }}>
+            <b>Décor d&apos;occasion</b>
+            <span style={{ display: "block", color: "var(--brume)", fontSize: 12, lineHeight: 1.5, marginTop: 2 }}>
+              {decor
+                ? (occasion
+                    ? `Affiché en ce moment : ${occasion.nom}, jusqu’au ${jourMois(occasion.fin)} inclus.`
+                    : (aVenir
+                        ? `Rien en ce moment. Prochaine occasion : ${aVenir.nom}, à partir du ${jourMois(aVenir.debut)}.`
+                        : "Rien en ce moment : aucune occasion prévue au calendrier."))
+                : "Retiré : le site garde son habit ordinaire, même pendant une occasion. Chaque appareil le voit à sa prochaine ouverture."}
+            </span>
+          </span>
+          <button className={`btn ${decor ? "btn-nu" : "btn-or"}`}
+            style={{ padding: "9px 15px", fontSize: 12.5 }}
+            onClick={() => basculer(CLE_DECOR, decor, setDecor)} disabled={Boolean(bascule)}>
+            {bascule === CLE_DECOR ? "…" : decor ? "Retirer le décor" : "Remettre le décor"}
+          </button>
+        </div>
+      )}
     </>
   );
 }

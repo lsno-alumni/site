@@ -688,7 +688,7 @@ details .ad-chapitre { border-bottom: 1px solid var(--ligne); }
 .tete-promo1::before { background-image: url("/img/lsno_promo1.jpg"); background-position: center 30%; }
 .n-tete::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(180deg, rgba(var(--voile-rgb), .15) 0%, rgba(var(--voile-rgb), .5) 45%, rgba(var(--voile-rgb), .94) 100%);
+  background: var(--oc-lisere, none), linear-gradient(180deg, rgba(var(--voile-rgb), .15) 0%, rgba(var(--voile-rgb), .5) 45%, rgba(var(--voile-rgb), .94) 100%);
 }
 .n-tete { color: #fff; }
 .n-tete h1 { font-size: 34px; color: #fff; }
@@ -1247,7 +1247,7 @@ details .ad-chapitre { border-bottom: 1px solid var(--ligne); }
    et le dégradé atteint l'encre pleine avant le bord bas */
 .n-tete::before, .n-tete::after, .f-tete::before, .f-tete::after { inset: -3px; }
 .n-tete::after {
-  background: linear-gradient(180deg, rgba(var(--voile-rgb), .15) 0%, rgba(var(--voile-rgb), .5) 45%, rgba(var(--voile-rgb), .94) 100%);
+  background: var(--oc-lisere, none), linear-gradient(180deg, rgba(var(--voile-rgb), .15) 0%, rgba(var(--voile-rgb), .5) 45%, rgba(var(--voile-rgb), .94) 100%);   /* --oc-lisere : le liseré du décor d'occasion (occasions.css), absent le reste du temps */
 }
 .f-tete::after {
   background: linear-gradient(180deg, rgba(var(--voile-rgb), .2) 0%, rgba(var(--voile-rgb), .55) 50%, rgba(var(--voile-rgb), .94) 100%);

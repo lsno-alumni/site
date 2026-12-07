@@ -754,3 +754,33 @@
   .tabbar .bu-rail-tete img { transition: transform .25s; }
   .bu-rail-replie .tabbar .bu-rail-tete img { transform: scale(1.08); }
 }
+
+/* ---------- Décor d'occasion (src/lib/occasions.js, src/app/occasions.css) ---------- */
+@media (min-width: 960px) {
+  /* accueil public : le ruban court sur toute la double page, la pastille se pose sur le papier au-dessus des mots */
+  .bu-accueil .a-hero > .oc-ruban { position: absolute; z-index: 6; }
+  .bu-accueil .a-hero > .oc-mot { grid-column: 1; grid-row: 2; align-self: end; margin: 0 48px 18px; background: #14213A; backdrop-filter: none; font-size: 13px; }
+  .bu-accueil > .oc-carte { margin: 36px 48px 30px; }
+  /* accueil public : le visuel officiel posé sur la photo, de son bas jusqu'à mi-hauteur, au-dessus du voile ; un halo clair
+     garde lisibles ses lettres noires. [data-occasion] obligatoire : sans lui, cette règle le montrerait hors période. */
+  [data-occasion] .bu-accueil .a-hero > .oc-visuel-photo {
+    display: block; position: absolute; left: 77.5%; bottom: 3%; height: 50%; width: auto; max-width: 42%; margin: 0; object-fit: contain; object-position: 50% 100%;
+    transform: translateX(-50%); z-index: 1; pointer-events: none; user-select: none;
+    filter: drop-shadow(0 0 1.5px rgba(255,255,255,.95)) drop-shadow(0 0 14px rgba(255,255,255,.6));
+  }
+  .oc-visuel-carte { width: 210px; margin: 0 0 16px; }
+  /* accueil membre : la carte sous l'en-tête, sur toute la largeur */
+  .bu-accueil-membre .gr-zone > .oc-carte { grid-column: 1 / -1; order: -2; margin: 8px 0 18px; }
+  .bu-accueil-membre .am-tete > .oc-mot { margin: 36px 0 0; }
+  .bu-accueil-membre .am-tete > .oc-mot + h1 { margin-top: 12px; }
+  /* 11-Décembre : dans la bande large de l'en-tête, on garde le haut du monument (la lanterne et la tour) */
+  [data-occasion="11-decembre"] .bu-accueil-membre .am-tete::before { background-position: 50% 8%; }
+  /* la carte en deux colonnes : les mots à gauche, l'emblème et la devise à droite */
+  .oc-corps { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: center; gap: 48px; padding: 24px 32px 14px; }
+  .oc-carte h2 { font-size: 34px; }
+  .oc-carte p { font-size: 15px; max-width: 52ch; }
+  .oc-carte .oc-theme { font-size: 18px; max-width: 46ch; }
+  .oc-nation { flex-direction: column; justify-content: center; gap: 18px; margin: 0; padding: 6px 0 6px 48px; border-top: 0; border-left: 1px solid var(--ligne); text-align: center; align-self: stretch; }
+  .oc-drapeau { width: 144px; height: 96px; border-radius: 4px; }
+  .oc-carte .oc-devise { font-size: 23px; max-width: 16ch; }
+}

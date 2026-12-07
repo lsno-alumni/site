@@ -71,7 +71,8 @@ public/             images, icônes, sw.js       outils/banc/     banc d'essai +
 Le réseau social est découpé en briques, chacune avec sa migration, son module `src/lib/`,
 son dossier `src/app/` et son scénario de banc : fil (52, 62), messages (53→58, 68),
 questions (59→61, 71), moments (64, 65), événements (66, 67), temps réel (69), mode essai
-des notifications (63, 70), tour de bienvenue (72), message de bienvenue (73).
+des notifications (63, 70), tour de bienvenue (72), message de bienvenue (73). Le décor
+d'occasion (87) a sa propre section plus bas.
 
 Deux réflexes utiles :
 
@@ -189,6 +190,67 @@ messages, les médias gardés par le service worker, son rôle affiché. Tout pa
   silencieux.
 - **Tester** : aucun de ces parcours n'écrit dans le réseau. Ne jamais lancer la portée
   « global » sur un vrai compte dans un script : intercepter la requête (`/auth/v1/logout`).
+
+## Le décor d'occasion (décembre 2026)
+
+Quelques jours par an, le site porte un habit de circonstance. Première occasion : le
+11-Décembre 2026 (du 6 au 15 décembre). Le principe tient en quatre endroits :
+
+- **`src/lib/occasions.js`** : le calendrier (identifiant, premier et dernier jour inclus, textes).
+  Les jours se lisent en heure de Ouagadougou, qui est l'heure universelle.
+- **Un script en ligne du layout** (`SCRIPT_OCCASION`, copie autonome de `occasionLe`) pose
+  `data-occasion="<id>"` sur `<html>` avant le premier rendu, comme le thème : pas de clignotement.
+- **`src/app/occasions.css`** : tout l'habit, rangé sous `[data-occasion]`. Hors période, aucune
+  règle ne s'applique. Les règles du grand écran sont dans `bureau.css`, comme le reste.
+- **`src/components/DecorOccasion.js`** : le ruban, la pastille de date, le visuel officiel et la carte, posés dans
+  les deux accueils. Ils sont écrits dans la page à un jour près et restent invisibles sans l'attribut.
+
+Les autres pages ne reçoivent qu'un liseré en tête (`--oc-lisere`, lu par `.n-tete::after`),
+avec au milieu le médaillon de l'occasion (`--oc-medaillon`, une petite image SVG en ligne).
+La messagerie, l'espace Validation, les formulaires, les emails, les notifications et l'icône
+de l'appli ne sont jamais décorés.
+
+**L'interrupteur** (Validation → État du système, réglage `decor_occasion`, migration 87) permet
+à un admin de retirer le décor sans déploiement. La table `reglages` n'étant pas lisible sans
+compte, les pages demandent l'état à la fonction `decor_occasion_actif()` après le rendu
+(`VeilleOccasion`) ; chaque appareil retient un retrait (`lsno-decor`) pour ne pas rhabiller la
+page à l'ouverture suivante. Sans réponse de la base, le décor suit la date.
+
+**Ajouter une occasion** :
+
+1. une entrée dans `OCCASIONS` (dates, textes) ;
+2. dans `occasions.css` : la ligne qui cache ses éléments hors période
+   (`html:not([data-occasion="<id>"]) .oc-<id> { display: none; }`), ses trois couleurs
+   (`--oc-1`, `--oc-2`, `--oc-3`), son médaillon pour le liseré (`--oc-medaillon`, facultatif :
+   mêmes teintes recopiées, un fond ne lisant pas les variables) et, si besoin, ses photos d'accueil ;
+3. les images dans `public/img/occasions/` (deux cadrages : vertical pour l'accueil public,
+   large pour l'en-tête de l'accueil membre ; viser 150 Ko au plus chacune) ;
+   - facultatif : le visuel officiel de l'occasion (champ `visuel` de l'entrée : fichier sans
+     fond, largeur, hauteur, texte de remplacement). Il se pose sur la photo de l'accueil public
+     et en tête de la carte à l'accueil membre ; sans ce champ, rien ne s'affiche à sa place.
+     Les champs `theme`, `embleme` et `devise` sont facultatifs de la même façon ;
+4. vérifier sur une version compilée, téléphone et grand écran, thèmes clair et sombre, en
+   avançant l'horloge du navigateur (Playwright : `page.clock.install`) pour la veille, le
+   premier jour, le dernier jour et le lendemain.
+
+**Règles** :
+
+- **Jamais les armoiries** : l'usage des symboles de l'État est réglementé. Le visuel officiel de
+  la célébration, lui, est repris tel quel sur décision de l'administrateur du site (07/12/2026) :
+  jamais redessiné, jamais recoloré, rien d'ajouté. La source est l'image sans fond qu'il a
+  fournie (1500 px), seulement rognée de ses marges vides. Fichier du site :
+  `public/img/occasions/11-decembre-visuel.webp`.
+  Parmi les symboles de l'État, on ne reprend que le drapeau (proportions 2:3, jamais déformé)
+  et la devise, citée à la lettre. Même retenue pour les motifs traditionnels : une géométrie inspirée,
+  jamais la copie d'un motif dont on ne connaît pas le sens.
+- **Photos libres de droits, licence vérifiée et notée ici.** 11-Décembre : Monument des Héros
+  nationaux (Ouagadougou), photo de « The black photographer », Wikimedia Commons, licence CC0
+  (`File:Monument aux héros nationaux - Ouagadougou - 2024.jpg`). Ces fichiers sont publics
+  (servis sans connexion) : aucun membre dessus.
+- **Le rouge reste la couleur d'erreur** : aucune couleur d'occasion sur un bouton, un lien ou
+  un message.
+- **Un texte officiel se cite tel qu'il a été publié**, source relue (le thème 2026 vient de la
+  presse nationale : Faso7, L'Observateur Paalga).
 
 ## Le grand écran (octobre 2026)
 

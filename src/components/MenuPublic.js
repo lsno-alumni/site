@@ -17,7 +17,7 @@ export default function MenuPublic() {
   }, [ouvert]);
 
   return (
-    <div ref={zone} style={{ position: "relative" }}>
+    <div ref={zone} className="menu-public" style={{ position: "relative" }}>
       <button className="a-menu" aria-label="Menu" aria-expanded={ouvert}
         onClick={() => setOuvert(!ouvert)}>
         {ouvert ? <X size={17} aria-hidden /> : <Menu size={17} aria-hidden />}

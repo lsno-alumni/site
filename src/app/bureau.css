@@ -36,7 +36,10 @@
   .bu-accueil .a-marque { flex-shrink: 0; }
   .bu-accueil .a-marque { font-size: 16px; gap: 11px; color: var(--texte); }
   .bu-accueil .a-marque .sceau { width: 36px; height: 36px; }
-  .bu-accueil .a-nav > div[style] { display: none; }               /* le menu burger du mobile */
+  /* le menu burger du mobile. Visé par sa classe, jamais par « div[style] » : un sélecteur sur l'attribut style oblige le
+     navigateur à refaire tout le calcul de style de chaque élément dont le style en ligne change — des centaines par image
+     pendant qu'une feuille du carnet d'occasion tourne (mesuré le 07/12/2026) */
+  .bu-accueil .a-nav > .menu-public { display: none; }
   /* les liens s'arrêtent à la couture (45 % de la largeur utile) : jamais sur la photo */
   .bu-accueil .bu-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; margin-right: calc(45% - 24px); }
   .bu-accueil .bu-nav .choix-theme { position: absolute; right: 48px; left: auto; top: 22px; margin: 0; width: auto; max-width: none; display: inline-flex; }   /* à droite, sur la photo : la pastille a son propre fond */
@@ -792,4 +795,38 @@
   .oc-nation { flex-direction: column; justify-content: center; gap: 18px; margin: 0; padding: 6px 0 6px 48px; border-top: 0; border-left: 1px solid var(--ligne); text-align: center; align-self: stretch; }
   .oc-drapeau { width: 144px; height: 96px; border-radius: 4px; }
   .oc-carte .oc-devise { font-size: 23px; max-width: 16ch; }
+  /* le carnet de l'occasion : un bloc de 880 px au plus, centré, ses flèches dessous. Sa première page garde les deux
+     colonnes de la carte (les mots à gauche, l'emblème et la devise à droite) */
+  .bu-accueil > .bn { width: calc(100% - 96px); max-width: 880px; margin: 60px auto 34px; }
+  .bu-accueil-membre .gr-zone > .bn { grid-column: 1 / -1; order: -2; width: 100%; max-width: 880px; margin: 36px auto 22px; }
+  .bn-pied { position: static; width: auto; height: auto; overflow: visible; clip-path: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 0 2px; }
+  .bn-page { padding: 34px 32px 28px; }
+  .bn-couverture { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: 40px; align-content: center; }
+  .bn-couverture > * { grid-column: 1; }
+  .bn-couverture > p:not(.oc-theme) { margin-bottom: 0; }
+  .bn-couverture .oc-nation { grid-column: 2; grid-row: 1 / span 6; gap: 18px; margin: 0; padding: 6px 0 6px 40px; }
+  .bn-couverture .oc-drapeau { width: 144px; height: 96px; }
+  .bn-couverture h2 { font-size: 32px; }
+  .bn-couverture .oc-theme { font-size: 18px; }
+  .bn-interieur { padding-left: 46px; background-image: linear-gradient(90deg, transparent 0 25px, rgba(216, 35, 42, .22) 25px 26px, transparent 26px), repeating-linear-gradient(180deg, transparent 0 27px, rgba(var(--accent-rgb), .09) 27px 28px), var(--kraft); }
+  .bn-page h2 { font-size: 32px; }
+  .bn-page p { font-size: 15px; max-width: 54ch; }
+  .bn-page .oc-theme { font-size: 18px; }
+  .bn-page .oc-devise { font-size: 22px; max-width: 16ch; }
+  .bn-couverture .oc-devise { font-size: 22px; }
+  .bn-invite { margin: 10px 0 12px; font-size: 27px; max-width: 26ch; }
+  .bn-fiche { gap: 16px; margin: 14px 0 12px; }
+  .bn-fiche h3 { margin: 2px 0 4px; font-size: 30px; }
+  .bn-page .bn-dates { margin-bottom: 8px; font-size: 13px; }
+  .bn-fiche p { font-size: 15px; line-height: 1.55; }
+  .bn-photo { width: 132px; height: 168px; }
+  .bn-citation { margin-bottom: 12px; padding-left: 12px; font-size: 16.5px; line-height: 1.45; max-width: 60ch; }
+  .bn-devinette { padding-top: 12px; }
+  .bn-choix-liste { gap: 7px; margin-top: 9px; }
+  .bn-choix { min-height: 38px; padding: 8px 13px; font-size: 13px; }
+  .bn-prenom { font-size: inherit; }
+  .bn-prenom::before { content: none; }
+  .bn-sans-citation .bn-photo { width: 132px; height: 168px; }
+  .bn-page .bn-devinette p { font-size: 18px; line-height: 1.35; max-width: none; }
+  .bn-page .bn-credits { font-size: 12px; max-width: none; }
 }

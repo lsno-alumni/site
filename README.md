@@ -117,7 +117,8 @@ le réseau de tous se renforce.
   tester sans bruit chez les vrais membres) et **décor d'occasion** (le retirer ou le remettre)
 - **Décor d'occasion** (décembre 2026) : quelques jours par an, le site porte un habit de
   circonstance — le 11-Décembre d'abord : ruban tissé aux couleurs du drapeau avec son médaillon,
-  pastille de date, visuel officiel de la célébration, carte (thème, drapeau, devise) et photo
+  pastille de date, visuel officiel de la célébration, **carnet à pages que l'on tourne** (la carte du jour —
+  thème, drapeau, devise — puis le tour des treize chefs de l'État depuis 1960, avec une devinette à chaque page) et photo
   d'accueil remplacée sur les deux accueils, liseré au même médaillon en tête des autres pages, rien dans la messagerie, l'espace Validation, les formulaires ni les
   emails. Tout s'efface seul à la fin de la période (heure de Ouagadougou)
 
@@ -231,7 +232,8 @@ src/lib/            données de référence (domaines, pays, promotions), client
                     et un module par brique : fil, messages, questions, moments,
                     evenements, offres, mentions, tempsReel, erreurs, memoire, tour,
                     appareil + sessionCourte (appareil partagé, session courte),
-                    occasions (calendrier du décor d'occasion ; l'habit est dans src/app/occasions.css)
+                    occasions (calendrier du décor d'occasion ; l'habit est dans src/app/occasions.css),
+                    carnetChefs + carnet/ (le carnet du 11-Décembre : ses pages, sa feuille simulée)
 src/middleware.js   protection des routes (vérification locale du jeton + double auth
                     + fin des sessions courtes)
 supabase/           schema.sql + migration-02…87 : tables, RLS, triggers, crons ;

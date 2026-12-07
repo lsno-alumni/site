@@ -86,6 +86,163 @@ html:not([data-occasion="11-decembre"]) .oc-11-decembre { display: none; }
     linear-gradient(225deg, var(--bleu-texte) 25%, transparent 25%) 0 0 / 14px 10px;
 }
 
+/* ============================================================
+   LE CARNET DE L'OCCASION (components/CarnetOccasion.js, lib/carnet/)
+   La carte devenue un bloc-notes relié en tête : une lisière de toile aux couleurs de l'occasion, des feuilles
+   toutes de la même hauteur (elles partagent une seule case de grille : la plus longue fixe la taille).
+   Le mouvement des feuilles est calculé par lib/carnet/carnet.js, qui pose ici ses classes (.bn-vol, .bn-bande,
+   .bn-lumiere, .bn-rouleau…) : ne pas les renommer sans lui.
+   ============================================================ */
+.bn { position: relative; margin: 34px 16px 6px; --bn-dessous: color-mix(in srgb, var(--carte) 84%, #000); --bn-pli: color-mix(in srgb, var(--carte) 93%, #fff); --bn-relief: 1; }
+/* une invitation (notifications, installation) juste dessous n'a pas de marge haute : le carnet lui laisse de l'air.
+   :where garde à cette règle le poids d'une seule classe, pour que le grand écran (bureau.css) reste maître de ses marges */
+.bn:has(+ :where(.bu-cote) > :where(.invite-notif:first-child)) { margin-bottom: 22px; }
+:root[data-theme="sombre"] .bn { --bn-dessous: color-mix(in srgb, var(--carte) 70%, #000); --bn-pli: color-mix(in srgb, var(--carte) 88%, #fff); --bn-relief: 1.7; }
+
+/* la pile range tout par profondeur : la page visible au milieu, par-dessus la feuille quand elle est devant, par-dessous
+   quand elle est passée derrière le bloc (c'est carnet.js qui donne à chaque bande son rang) */
+.bn-scene { position: relative; touch-action: pan-y; }
+.bn-pile { position: relative; display: grid; isolation: isolate; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.bn-pile:active { cursor: grabbing; }
+
+.bn-page {
+  grid-area: 1 / 1; position: relative; min-width: 0; padding: 24px 16px 16px; border-radius: 2px 2px 4px 4px;
+  border: 1px solid var(--ligne);
+  background-color: var(--carte); background-image: var(--kraft); background-size: 420px auto; background-blend-mode: var(--kraft-melange);
+  visibility: hidden;
+}
+/* la page du dessus porte l'ombre du bloc et sa tranche : les feuilles qui restent dépassent dessous */
+.bn-page.est-visible { visibility: visible; z-index: 1000; box-shadow: 0 3px 0 -1px var(--bn-pli), 0 3px 0 0 rgba(var(--texte-rgb), .18), 0 6px 0 -2px var(--bn-dessous), 0 6px 0 -1px rgba(var(--texte-rgb), .18), 0 22px 26px -16px rgba(0,0,0,.42); }
+.bn[data-reste="1"] .bn-page.est-visible { box-shadow: 0 3px 0 -1px var(--bn-pli), 0 3px 0 0 rgba(var(--texte-rgb), .18), 0 22px 26px -16px rgba(0,0,0,.42); }
+.bn[data-reste="0"] .bn-page.est-visible { box-shadow: 0 22px 26px -16px rgba(0,0,0,.42); }
+.bn-copie { visibility: visible; position: absolute; left: 0; margin: 0; box-shadow: none; }
+/* chaque feuille porte en tête la lisière tissée de l'occasion : c'est par là qu'elle est collée */
+.bn-page::before {
+  content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 10px; border-radius: 2px 2px 0 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 1px, rgba(0,0,0,.10) 1px 3px),
+    linear-gradient(180deg, var(--oc-1) 0 4.5px, var(--oc-2) 4.5px 5.5px, var(--oc-3) 5.5px 10px);
+  box-shadow: 0 1px 2px rgba(0,0,0,.22);
+}
+
+/* les pages intérieures : réglure de cahier, très légère, et marge rouge */
+.bn-interieur {
+  background-image:
+    linear-gradient(90deg, transparent 0 13px, rgba(216, 35, 42, .22) 13px 14px, transparent 14px),
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(var(--accent-rgb), .09) 25px 26px),
+    var(--kraft);
+  background-size: auto, auto, 420px auto; background-blend-mode: normal, normal, var(--kraft-melange);
+  padding-left: 26px; display: flex; flex-direction: column;
+}
+
+/* ---------- le contenu des pages ---------- */
+.bn-page small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--bleu-texte); }
+.bn-interieur small { letter-spacing: .16em; font-size: 10.5px; }
+.bn-page h2 { margin: 6px 0 8px; font-size: 24px; line-height: 1.1; }
+.bn-page h2 em { font-style: italic; color: var(--bleu-texte); }
+.bn-page p { margin: 0; color: var(--texte-2); font-size: 13.5px; line-height: 1.55; }
+.bn-page .oc-theme { margin: 0 0 10px; font-family: var(--font-titres), serif; font-style: italic; font-size: 15.5px; line-height: 1.45; color: var(--texte); text-wrap: pretty; }
+.bn-page .oc-nation { margin-bottom: 0; }
+/* la première page : les mots de la carte en haut, l'emblème et la devise au pied de la feuille (les feuilles ont
+   toutes la hauteur de la plus longue : sans cela, la première resterait vide sur son tiers bas) */
+.bn-couverture { display: flex; flex-direction: column; }
+.bn-couverture h2 { font-size: 26px; }
+.bn-couverture .oc-theme { font-size: 16px; }
+.bn-couverture > p:not(.oc-theme) { margin-bottom: 16px; }
+.bn-couverture .oc-nation { flex-direction: column; gap: 10px; margin-top: auto; padding-top: 16px; text-align: center; }
+.bn-couverture .oc-drapeau { width: 96px; height: 64px; }
+.bn-couverture .oc-devise { font-size: 18px; }
+.bn-page sup { font-size: .68em; line-height: 0; }
+.bn-page .oc-devise { font-family: var(--font-titres), serif; font-size: 17px; line-height: 1.3; color: var(--texte); text-wrap: balance; }
+
+.bn-invite { margin: 8px 0 10px; font-size: 21px; line-height: 1.22; font-style: italic; }
+.bn-derniere .bn-invite { margin-block: auto; }   /* la dernière page : son vœu au milieu de la feuille, les crédits au pied */
+.bn-derniere .bn-credits { margin-top: 0; }
+/* Téléphone : les feuilles ont toutes la hauteur de la plus longue. Chaque taille ci-dessous est comptée pour que la plus
+   chargée (photo, citation, devinette) reste courte : une ligne de plus ici allonge tout le bloc, et vide d'autant les
+   autres pages (retour de l'administrateur, 07/12/2026). Le grand écran a ses propres tailles (bureau.css). */
+.bn-fiche { display: flex; gap: 14px; align-items: flex-start; margin: 12px 0 10px; }
+.bn-fiche h3 { margin: 1px 0 3px; font-size: 21px; line-height: 1.12; }
+.bn-fiche p { font-size: 13px; line-height: 1.5; }
+.bn-page .bn-dates { margin-bottom: 6px; font-weight: 600; font-size: 12.5px; color: var(--bleu-texte); font-variant-numeric: tabular-nums; }
+/* la photo : un tirage collé dans le cahier, un rien de travers */
+.bn-photo { flex: none; width: 84px; height: 106px; padding: 4px 4px 4px; background: #FBF8F1; border-radius: 2px; transform: rotate(-2deg); box-shadow: 0 1px 1px rgba(0,0,0,.2), 0 8px 14px -8px rgba(0,0,0,.55); }
+.bn-sans-citation .bn-photo { width: 100px; height: 126px; }   /* pas de citation sur cette page : la photo prend la place */
+.bn-photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 1px; }
+.bn-citation { margin: 0 0 10px; padding-left: 10px; border-left: 2px solid rgba(var(--accent-rgb), .45); font-family: var(--font-titres), serif; font-style: italic; font-size: 14px; line-height: 1.42; color: var(--texte); }
+/* la devinette de la page suivante, en bas de page, à gauche du coin */
+.bn-devinette { margin: auto 0 0; padding-top: 10px; border-top: 1px dashed rgba(var(--texte-rgb), .24); }
+.bn-devinette > span { display: block; margin-bottom: 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--texte-2); }
+.bn-page .bn-devinette p { font-family: var(--font-titres), serif; font-size: 15.5px; line-height: 1.3; color: var(--texte); }
+/* les noms à toucher pour répondre */
+.bn-choix-liste { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; cursor: default; }
+.bn-choix {
+  /* la marge intérieure suit la largeur de l'écran (7 px à 340, 11 px à 460) : trois noms sur une ligne dès 360 px */
+  min-height: 34px; padding: 6px clamp(7px, calc(3.4vw - 4.5px), 11px); border-radius: 999px; border: 1px solid rgba(var(--texte-rgb), .3);
+  background: color-mix(in srgb, var(--carte) 70%, transparent); color: var(--texte);
+  font-family: var(--font-ui), sans-serif; font-size: 12px; font-weight: 600; line-height: 1.2; cursor: pointer;
+  transition: background-color .2s, border-color .2s, color .2s; -webkit-tap-highlight-color: transparent;
+}
+/* téléphone : l'initiale du prénom puis le nom de famille, pour que les trois noms tiennent sur une ligne (le prénom
+   complet reste dans la page, pour les lecteurs d'écran) */
+.bn-prenom { font-size: 0; }
+.bn-prenom::before { content: attr(data-initiale); font-size: 12px; }
+.bn-choix:hover:not(:disabled) { border-color: rgba(var(--accent-rgb), .8); }
+.bn-choix:focus-visible { outline: 2px solid var(--bleu-texte); outline-offset: 2px; }
+.bn-choix:disabled { cursor: default; opacity: .5; }
+.bn-choix.est-juste, .bn-choix.est-juste:disabled { opacity: 1; background: var(--oc-3, #1F7A45); border-color: var(--oc-3, #1F7A45); color: #fff; }
+.bn-choix.est-juste::before { content: "✓ "; }
+.bn-choix.est-faux { text-decoration: line-through; animation: bn-non .32s; }
+@keyframes bn-non { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.bn-page .bn-credits { margin-top: auto; padding-top: 14px; font-size: 11.5px; line-height: 1.5; }   /* au pied de la dernière page */
+
+/* ---------- la feuille en mouvement : des bandes posées dans l'espace, chacune porte une tranche de la page ---------- */
+.bn-vol, .bn-rouleau { position: absolute; inset: 0; pointer-events: none; }
+.bn-rouleau[hidden] { display: none; }
+/* l'ombrage de la feuille en mouvement, peint sur un calque qui déborde du bloc */
+.bn-lumiere { position: absolute; z-index: 3001; pointer-events: none; }
+.bn-lumiere[hidden] { display: none; }
+.bn-bande { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.bn-recto, .bn-verso { position: absolute; inset: 0; overflow: hidden; }
+.bn-verso { z-index: 1; }   /* le dos se pose par-dessus le recto */
+.bn-verso, .bn-blanc {
+  background-color: var(--bn-pli); background-image: var(--kraft); background-size: 420px auto; background-blend-mode: var(--kraft-melange);
+}
+/* le bord du papier, sur les cases des deux extrémités seulement */
+.bn-bord-g > .bn-verso, .bn-bord-g > .bn-blanc { box-shadow: inset 1px 0 0 var(--ligne); }
+.bn-bord-d > .bn-verso, .bn-bord-d > .bn-blanc { box-shadow: inset -1px 0 0 var(--ligne); }
+.bn-bord-g.bn-bord-d > .bn-verso, .bn-bord-g.bn-bord-d > .bn-blanc { box-shadow: inset 1px 0 0 var(--ligne), inset -1px 0 0 var(--ligne); }
+.bn-teinte { position: absolute; inset: 0; }
+/* sous le rouleau des pages tournées, son ombre sur ce qu'il y a au-dessus du bloc */
+.bn-rouleau-ombre { position: absolute; left: 2px; right: 2px; top: calc(-1 * var(--bn-rouleau, 12px)); height: var(--bn-rouleau, 12px); z-index: 0; border-radius: 7px 7px 0 0; box-shadow: 0 -1px 0 rgba(var(--texte-rgb), .30), 0 -4px 9px rgba(0,0,0,.34); }
+/* … et l'ombre qu'il pose sur le haut de la page visible */
+.bn-rouleau-contact { position: absolute; left: 0; right: 0; top: 0; height: 7px; z-index: 1002; background: linear-gradient(180deg, rgba(0,0,0,.26), rgba(0,0,0,0)); }
+/* l'ombre de la feuille soulevée sur la page du dessous */
+.bn-ombre { position: absolute; inset: 0; z-index: 1001; pointer-events: none; border-radius: 2px 2px 4px 4px; }
+/* le rouleau des pages tournées se prend au-dessus du bord haut : une zone large, invisible */
+.bn-prise { position: absolute; left: 0; right: 0; top: -26px; height: 32px; padding: 0; border: 0; background: none; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.bn-prise[hidden] { display: none; }
+.bn-prise:focus-visible { outline: 2px solid var(--bleu-texte); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- le pied : les flèches et le numéro de page. Sur téléphone il n'est pas montré (le bloc seul, et ses
+   gestes — décision de l'administrateur, 07/12/2026) mais il reste là pour le clavier et les lecteurs d'écran ;
+   le grand écran le montre (bureau.css) ---------- */
+.bn-pied { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bn-fleche {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 10px; justify-content: center;
+  border-radius: 999px; border: 1px solid rgba(var(--texte-rgb), .24); background: rgba(var(--texte-rgb), .05); color: var(--texte);
+  font: 600 13px var(--font-ui), sans-serif; cursor: pointer;
+}
+.bn-suite { padding-left: 14px; }
+.bn-fleche:disabled { opacity: .32; cursor: default; }
+.bn-fleche:focus-visible { outline: 2px solid var(--bleu-texte); outline-offset: 2px; }
+.bn-compte { font-size: 12.5px; color: var(--texte-2); font-variant-numeric: tabular-nums; }
+.bn-annonce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* mouvement réduit : pas de vol, la page suivante apparaît en fondu */
+@keyframes bn-fondu { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bn-page.est-visible { animation: bn-fondu .25s ease-out; } }
+
 /* ---------- les autres pages : un liseré tissé en haut de l'en-tête, avec le médaillon de l'occasion au milieu ---------- */
 /* pas dans la messagerie ni dans l'espace Validation ; les formulaires (.f-tete) ne sont pas concernés.
    --oc-lisere est lu par .n-tete::after (ecrans.css), dont le voile déborde de 3 px : d'où le décalage. */

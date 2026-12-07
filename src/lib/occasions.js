@@ -5,7 +5,7 @@
 //  - src/app/occasions.css : l'habit, entièrement rangé sous
 //    [data-occasion="<id>"] — hors période, aucune règle ne s'applique ;
 //  - src/components/DecorOccasion.js : les éléments posés dans les
-//    accueils (ruban, pastille de date, visuel officiel, carte).
+//    accueils (ruban, pastille de date, visuel officiel, carte ou carnet).
 // Comme le thème, l'attribut data-occasion est écrit sur <html> AVANT le
 // premier rendu par un script en ligne du layout (SCRIPT_OCCASION) : pas de
 // clignotement. Les dates se lisent en heure de Ouagadougou, qui est l'heure
@@ -41,6 +41,9 @@ export const OCCASIONS = [
     // deux accueils. Fichier fourni par l'administrateur — voir CONTRIBUTING.md.
     visuel: { src: "/img/occasions/11-decembre-visuel.webp", largeur: 1000, hauteur: 813, alt: "Visuel officiel du 11-Décembre 2026 : Célébration de l’Indépendance, Burkina Faso" },
     devise: "La Patrie ou la Mort, nous Vaincrons",   // loi constitutionnelle n°033-2024/ALT du 29 octobre 2024
+    // la carte devient un carnet dont on tourne les pages : le tour des chefs de l'État (lib/carnetChefs.js,
+    // components/CarnetOccasion.js). Sans ce champ, une occasion garde la carte simple.
+    carnet: "chefs-etat",
   },
 ];
 

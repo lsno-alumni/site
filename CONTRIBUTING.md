@@ -202,8 +202,9 @@ Quelques jours par an, le site porte un habit de circonstance. Première occasio
   `data-occasion="<id>"` sur `<html>` avant le premier rendu, comme le thème : pas de clignotement.
 - **`src/app/occasions.css`** : tout l'habit, rangé sous `[data-occasion]`. Hors période, aucune
   règle ne s'applique. Les règles du grand écran sont dans `bureau.css`, comme le reste.
-- **`src/components/DecorOccasion.js`** : le ruban, la pastille de date, le visuel officiel et la carte, posés dans
-  les deux accueils. Ils sont écrits dans la page à un jour près et restent invisibles sans l'attribut.
+- **`src/components/DecorOccasion.js`** : le ruban, la pastille de date, le visuel officiel et la carte (ou le
+  carnet, voir plus bas), posés dans les deux accueils. Ils sont écrits dans la page à un jour près et restent
+  invisibles sans l'attribut.
 
 Les autres pages ne reçoivent qu'un liseré en tête (`--oc-lisere`, lu par `.n-tete::after`),
 avec au milieu le médaillon de l'occasion (`--oc-medaillon`, une petite image SVG en ligne).
@@ -215,6 +216,34 @@ de l'appli ne sont jamais décorés.
 compte, les pages demandent l'état à la fonction `decor_occasion_actif()` après le rendu
 (`VeilleOccasion`) ; chaque appareil retient un retrait (`lsno-decor`) pour ne pas rhabiller la
 page à l'ouverture suivante. Sans réponse de la base, le décor suit la date.
+
+**Le carnet** (11-Décembre 2026). Quand l'entrée du calendrier porte le champ `carnet`, la carte devient un
+bloc-notes relié en tête dont on tourne les pages vers le haut : la carte en première page, une invitation,
+puis une page par chef de l'État depuis 1960 (photo, dates, une ligne, une citation), chacune avec la devinette
+du suivant (trois noms à toucher), et une dernière page avec les crédits.
+
+- **`src/components/CarnetOccasion.js`** écrit les pages, et rien d'autre. Il ne dépend d'aucun état : le moteur
+  change des classes et des attributs sur ces éléments, React ne doit rien réécrire par-dessus.
+- **`src/lib/carnetChefs.js`** : les treize chefs de l'État, les crédits, et la fabrique des devinettes.
+- **`src/lib/carnet/feuille.js`** : la feuille de papier, simulée (une chaîne de points sur ses deux bords : elle
+  plie, retombe, se vrille quand on la prend par un coin). **`src/lib/carnet/carnet.js`** : le dessin de cette
+  feuille (des cases déformées une à une, l'ombrage peint sur un calque), le rouleau des pages tournées, les
+  gestes et les réponses. Chargé après le rendu, et seulement en période ; `detruire()` défait tout.
+- Les styles sont dans `occasions.css` (préfixe `bn-`), le grand écran dans `bureau.css`.
+
+Ce qui a été décidé par l'administrateur (07/12/2026) et ne doit pas être « corrigé » : **sur téléphone, aucun
+bouton** — le bloc seul et ses gestes (soulever la feuille de n'importe où, la ramener par le rouleau du haut,
+un simple toucher pour tourner) ; les flèches n'apparaissent que sur grand écran, mais restent dans la page
+pour le clavier et les lecteurs d'écran. Un glissement vers le bas ou de côté reste le défilement du site.
+Avec « mouvement réduit », la page change sans vol et le bloc ne frémit pas.
+
+À savoir avant d'y toucher : pendant qu'une feuille est en l'air, c'est la page du dessous qui reçoit le
+pointeur — ne jamais se fier à `event.target` pour savoir ce que l'on voit (`dessus()`, `surChoix()`). La
+fluidité se mesure dans un vrai navigateur, pas dans un navigateur sans écran. **Aucun sélecteur sur l'attribut
+`style`** (`[style]`, `div[style*=…]`) dans les feuilles du site : un seul suffit pour que le navigateur refasse le
+calcul complet de chaque case de la feuille à chaque image (le mouvement tombait de 60 à 30 images par seconde). Les contenus : une date où les
+sources divergent est notée en tête de `carnetChefs.js` ; une citation n'entre qu'avec un discours daté relu
+sur un texte intégral, sinon la page n'en a pas.
 
 **Ajouter une occasion** :
 
@@ -228,7 +257,8 @@ page à l'ouverture suivante. Sans réponse de la base, le décor suit la date.
    - facultatif : le visuel officiel de l'occasion (champ `visuel` de l'entrée : fichier sans
      fond, largeur, hauteur, texte de remplacement). Il se pose sur la photo des deux accueils
      (au-dessus des mots sur téléphone, sur la photo en grand écran) ; sans ce champ, rien ne s'affiche à sa place.
-     Les champs `theme`, `embleme` et `devise` sont facultatifs de la même façon ;
+     Les champs `theme`, `embleme`, `devise` et `carnet` sont facultatifs de la même façon (sans `carnet`,
+     l'occasion garde la carte simple ; un autre carnet demande ses propres pages dans `CarnetOccasion`) ;
 4. vérifier sur une version compilée, téléphone et grand écran, thèmes clair et sombre, en
    avançant l'horloge du navigateur (Playwright : `page.clock.install`) pour la veille, le
    premier jour, le dernier jour et le lendemain.
@@ -247,6 +277,18 @@ page à l'ouverture suivante. Sans réponse de la base, le décor suit la date.
   nationaux (Ouagadougou), photo de « The black photographer », Wikimedia Commons, licence CC0
   (`File:Monument aux héros nationaux - Ouagadougou - 2024.jpg`). Ces fichiers sont publics
   (servis sans connexion) : aucun membre dessus.
+- **Les portraits du carnet** (`public/img/occasions/chefs/`, 480 × 600, publics eux aussi) font exception à la
+  règle ci-dessus, sur décision de l'administrateur (07/12/2026) : il a choisi lui-même sept des treize photos.
+  Six viennent de Wikimedia Commons — Yaméogo (`Maurice Yaméogo, 1960 (cropped).jpg`, Service de presse et
+  d'information, domaine public), Lamizana (`Sangoulé Lamizana 1971.png`, Commission européenne), Compaoré
+  (`Blaise Compaoré 2014 US DOS.png`, Département d'État des États-Unis, domaine public), Kafando
+  (`Michel Kafando - 2015 (cropped).jpg`, Commission européenne, CC BY 4.0), Kaboré
+  (`Roch Marc Christian Kaboré (04-06-2018).jpg`, Commission européenne, CC BY 4.0), Ibrahim Traoré
+  (`Ibrahim Traoré portrait.jpg`, Bamjo226, CC0). Sept viennent des sites qu'il a indiqués, **droits non
+  vérifiés** : Zerbo et J.-B. Ouédraogo (presidencedufaso.bf), Sankara (koumamedia.com), Honoré Traoré
+  (burkina24.com), Zida (dakaractu.com), Diendéré (lalsace.fr, photo AFP), Damiba (elmundo.es). Les deux
+  dernières sont des photos d'agence : à remplacer en premier si une demande arrive (des photos libres existent
+  sur Commons pour l'un et l'autre). Les crédits sont affichés sur la dernière page du carnet.
 - **Le rouge reste la couleur d'erreur** : aucune couleur d'occasion sur un bouton, un lien ou
   un message.
 - **Un texte officiel se cite tel qu'il a été publié**, source relue (le thème 2026 vient de la

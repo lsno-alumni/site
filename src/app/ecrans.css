@@ -583,9 +583,12 @@ details .ad-chapitre { border-bottom: 1px solid var(--ligne); }
   padding: 24px 22px 22px; position: relative; overflow: hidden; box-shadow: var(--ombre);
 }
 /* le guillemet comme en prod : géant, très pâle, en filigrane dans le coin
-   haut droit, rogné par la carte ; le texte passe dessus */
+   haut droit, rogné par la carte ; le texte passe dessus.
+   ⚠ pointer-events: none — sa boîte descend à 112 px du haut de la carte : sur un conseil court (une ou deux lignes),
+   elle recouvrait le bouton de partage, et c'est elle qui recevait le toucher (rien ne se passait : 18 conseils sur 56
+   à 393 px le 19/12). Contrôle : outils/essai-partage-conseils.js (hors dépôt). */
 .a-temoin::before {
-  content: "“"; position: absolute; top: -18px; right: 14px;
+  content: "“"; position: absolute; top: -18px; right: 14px; pointer-events: none;
   font-family: var(--font-titres), serif; font-size: 130px; line-height: 1; color: rgba(var(--accent-rgb), .09);
 }
 .a-temoin p {

@@ -202,8 +202,13 @@
   text-decoration: underline; text-underline-offset: 3px;
 }
 /* ---------- « Ils viennent d'arriver » : polaroïds en éventail (Eventail.js) ----------
-   Carte = photo bord à bord + bandeau papier ; éventail = la carte de face
-   droite, les voisines rangées derrière, inclinées et décalées selon --d. */
+   Carte = photo bord à bord + bandeau papier ; éventail = une main de cartes,
+   toutes visibles et toujours symétrique (lib/eventail.js). --d est la place de
+   la carte (0 au milieu, des demies quand elles sont en nombre pair) : elle
+   donne l'angle, le décalage et la taille, de la même façon des deux côtés : en
+   nombre pair, les deux cartes du milieu sont le miroir exact l'une de l'autre
+   (même angle, même taille — demande de l'administrateur, 20/12/2026). --f vaut 1
+   pour la carte de face : elle est seulement nette (pas estompée) et au-dessus. */
 .eventail { margin-top: 6px; }
 .eventail-pile { position: relative; height: 196px; width: 100%; perspective: 900px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .polaroid {
@@ -213,15 +218,11 @@
   border: 1px solid var(--ligne); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 14px 30px -18px rgba(31,34,48,.5);
   transform-origin: 50% 140%;
   transform: rotate(calc(var(--d) * 13deg)) translateX(calc(var(--d) * 26px)) translateY(calc(abs(var(--d)) * 4px)) scale(calc(1 - abs(var(--d)) * .06));
-  opacity: calc(1 - abs(var(--d)) * .22);
+  opacity: calc(1 - abs(var(--d)) * .22 * (1 - var(--f, 0)));
   transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s, box-shadow .45s;
   -webkit-user-drag: none;
 }
 .polaroid.devant { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 24px 44px -18px rgba(31,34,48,.6), 0 0 0 1px rgba(var(--accent-rgb), .25); }
-/* nombre pair de cartes : la carte sans vis-à-vis est rangée derrière celle de face, plus petite, et dépasse par le haut
-   (l'origine de la transformation est sous la carte : la réduire la fait descendre de ~21 px, d'où la remontée de 34 px) */
-.polaroid.derriere { transform: translateY(-34px) scale(.9); opacity: .7; }
-.polaroid.derriere .polaroid-promo, .polaroid.derriere .polaroid-blason { opacity: 0; }   /* seule une bande dépasse : la pastille coupée en deux faisait une tache */
 :root[data-theme="sombre"] .polaroid { box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 14px 30px -18px rgba(0,0,0,.7); }
 :root[data-theme="sombre"] .polaroid.devant { box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 24px 44px -18px rgba(0,0,0,.8), 0 0 0 1px rgba(var(--accent-rgb), .35); }
 .polaroid-photo { display: block; width: 100%; height: 104px; object-fit: cover; }

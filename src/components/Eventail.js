@@ -4,10 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { nomDomaine } from "@/lib/donnees";
+import { placesEventail } from "@/lib/eventail";
 
 // « Ils viennent d'arriver » : des cartes polaroïd (photo bord à bord, prénom
-// sur un bandeau papier, promo en pastille) disposées en ÉVENTAIL. La carte
-// de face est nette ; les voisines se rangent derrière, inclinées. Un
+// sur un bandeau papier, promo en pastille) disposées en ÉVENTAIL, comme une
+// main de cartes : toutes visibles, la main symétrique quel que soit leur
+// nombre (lib/eventail.js). La carte de face est nette ; les voisines se
+// rangent derrière, inclinées. Un
 // glissement horizontal passe à la suivante ; un tap sur la carte de face
 // ouvre le profil, un tap sur une voisine la ramène devant. Le doigt ne
 // bouge que des transform (rendu GPU, voir .tabbar dans globals.css).
@@ -52,6 +55,7 @@ export default function Eventail({ membres }) {
     if (pile && pile.scrollWidth > pile.clientWidth + 2) { pile.scrollBy({ left: sens * pile.clientWidth * 0.8, behavior: "smooth" }); return; }
     setActif((a) => (a + sens + n) % n);
   };
+  const places = placesEventail(n, actif);
   return (
     <div className="eventail" ref={zone} role="group" aria-label="Nouveaux membres">
       {/* grand écran : deux flèches de part et d'autre (cachées sur mobile, où l'on glisse) */}
@@ -61,18 +65,12 @@ export default function Eventail({ membres }) {
       </>}
       <div className="eventail-pile" style={{ "--n": n }}>
         {membres.map((m, i) => {
-          // position relative à la carte de face : -1 = à gauche, 0 = devant, +1 = à droite…
-          let d = i - actif;
-          if (d > n / 2) d -= n;
-          if (d < -n / 2) d += n;
-          // quatre cartes : celle qui n'a pas de vis-à-vis (d = n/2) se range DERRIÈRE la carte de face,
-          // sinon l'éventail penche d'un côté (une à gauche, deux à droite). À deux cartes, la seconde reste
-          // à droite comme avant : on voit mieux qu'il y a quelqu'un d'autre.
-          const derriere = n >= 4 && n % 2 === 0 && Math.abs(d) === n / 2;
+          // sa place dans la main (--d : 0 = au milieu, négatif = à gauche ; des demies quand les cartes sont en nombre pair)
+          const { place, devant, profondeur } = places[i];
           return (
-            <Link key={m.id} href={`/profil/${m.id}`} className={`polaroid${d === 0 ? " devant" : ""}${derriere ? " derriere" : ""}`}
-              style={{ "--d": derriere ? 0 : d, zIndex: derriere ? 0 : 10 - Math.abs(d) }} onClick={(e) => clic(e, i)}
-              aria-hidden={d !== 0} tabIndex={d === 0 ? 0 : -1} draggable={false}>
+            <Link key={m.id} href={`/profil/${m.id}`} className={`polaroid${devant ? " devant" : ""}`}
+              style={{ "--d": place, "--f": devant ? 1 : 0, zIndex: profondeur }} onClick={(e) => clic(e, i)}
+              aria-hidden={!devant} tabIndex={devant ? 0 : -1} draggable={false}>
               {m.photo_url
                 ? <img className="polaroid-photo" src={m.photo_url} alt="" draggable={false} />
                 : <>

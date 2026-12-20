@@ -30,12 +30,23 @@ html:not([data-occasion="nouvel-an"]) .oc-nouvel-an { display: none; }
 /* le lever du soleil à Loumbila — photo Bationo Kilayé, Wikimedia Commons, CC BY-SA 4.0 (recadrée) */
 [data-occasion="nouvel-an"] .a-hero::before { background-image: url("/img/occasions/nouvel-an.jpg"); }
 [data-occasion="nouvel-an"] .am-tete::before { background-image: url("/img/occasions/nouvel-an-large.jpg"); background-position: 85% 40%; }   /* le soleil à droite des mots, pas sous la pastille */
-/* Téléphone : ces deux photos ont leur sujet en bas (l'avenue éclairée, le soleil sur l'horizon), là où l'accueil pose
-   ses mots. La photo n'occupe donc que le haut de l'accueil, calée sur son bord bas, et le voile se referme tout à fait
-   avant ce bord : le sujet reste visible au-dessus du titre. Le grand écran garde sa mise en page (bureau.css, chargé après). */
-[data-occasion="fetes-fin-annee"] .a-hero::before, [data-occasion="nouvel-an"] .a-hero::before { inset: 0 0 38% 0; background-position: 50% 100%; }
-[data-occasion="fetes-fin-annee"] .a-hero::after, [data-occasion="nouvel-an"] .a-hero::after {
-  background: linear-gradient(180deg, rgba(var(--voile-rgb), .5) 0%, rgba(var(--voile-rgb), .06) 15%, rgba(var(--voile-rgb), 0) 30%, rgba(var(--voile-rgb), .45) 47%, rgb(var(--voile-rgb)) 60%);
+/* Téléphone : la photo couvre tout l'accueil, comme sur l'accueil des membres, et les mots se posent sur elle. Ces deux
+   photos sont claires en bas (l'avenue éclairée, le soleil sur l'horizon), là où sont les mots : le voile se referme un peu
+   plus tôt que d'ordinaire, sans jamais devenir opaque. (Jusqu'au 20/12/2026 la photo s'arrêtait à 62 % de la hauteur et
+   le bas était un aplat sombre : refusé par l'administrateur, « elle est grande et ne me plaît pas ».)
+   Le grand écran garde sa mise en page (bureau.css, chargé après). */
+/* les fêtes : la photo est un peu agrandie et calée en bas, pour que l'avenue éclairée prenne la place du ciel noir du haut
+   (115vw : sa largeur couvre toujours l'écran, même sur une fenêtre plus large que haute) */
+[data-occasion="fetes-fin-annee"] .a-hero::before { background-size: auto max(120%, 115vw); background-position: 50% 100%; }
+/* le Nouvel An : même agrandissement, et le soleil entier à droite, au-dessus du titre (de 360 à 430 px de large) ;
+   sur un écran plus étroit le titre passe sur trois lignes et croise le soleil : son ombre est renforcée pour rester lisible */
+[data-occasion="nouvel-an"] .a-hero::before { background-size: auto max(120%, 115vw); background-position: 14% 100%; }
+[data-occasion="nouvel-an"] .a-hero h1 { text-shadow: 0 1px 16px rgba(var(--voile-rgb), .7), 0 0 3px rgba(var(--voile-rgb), .5); }
+[data-occasion="fetes-fin-annee"] .a-hero::after {
+  background: linear-gradient(180deg, rgba(var(--voile-rgb), .4) 0%, rgba(var(--voile-rgb), .06) 22%, rgba(var(--voile-rgb), .5) 50%, rgba(var(--voile-rgb), .8) 100%);
+}
+[data-occasion="nouvel-an"] .a-hero::after {   /* plus léger à la hauteur du soleil, qui sinon vire au gris */
+  background: linear-gradient(180deg, rgba(var(--voile-rgb), .4) 0%, rgba(var(--voile-rgb), .05) 20%, rgba(var(--voile-rgb), .26) 40%, rgba(var(--voile-rgb), .55) 58%, rgba(var(--voile-rgb), .82) 100%);
 }
 
 /* ---------- le ruban tissé (accueils) : trois bandes, fils de trame visibles, lisières claires ---------- */

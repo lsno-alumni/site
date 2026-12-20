@@ -785,6 +785,8 @@
   .bu-accueil-membre .gr-zone > .oc-carte { grid-column: 1 / -1; order: -2; margin: 8px 0 18px; }
   .bu-accueil-membre .am-tete > .oc-mot { margin: 36px 0 0; }
   .bu-accueil-membre .am-tete > .oc-mot + h1 { margin-top: 12px; }
+  /* fêtes de fin d'année et Nouvel An : l'agrandissement de la photo ne vaut que pour le téléphone (occasions.css) */
+  [data-occasion="fetes-fin-annee"] .bu-accueil .a-hero::before, [data-occasion="nouvel-an"] .bu-accueil .a-hero::before { background-size: cover; }
   /* 11-Décembre : dans la bande large de l'en-tête, on garde le haut du monument (la lanterne et la tour) */
   [data-occasion="11-decembre"] .bu-accueil-membre .am-tete::before { background-position: 50% 8%; }
   /* la carte en deux colonnes : les mots à gauche, l'emblème et la devise à droite */

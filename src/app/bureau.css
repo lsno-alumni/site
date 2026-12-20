@@ -794,6 +794,8 @@
   .oc-carte .oc-theme { font-size: 18px; max-width: 46ch; }
   .oc-nation { flex-direction: column; justify-content: center; gap: 18px; margin: 0; padding: 6px 0 6px 48px; border-top: 0; border-left: 1px solid var(--ligne); text-align: center; align-self: stretch; }
   .oc-drapeau { width: 144px; height: 96px; border-radius: 4px; }
+  .oc-millesime { font-size: 92px; }
+  .oc-carte .oc-credit { max-width: none; padding: 0 32px 14px; font-size: 12px; }
   .oc-carte .oc-devise { font-size: 23px; max-width: 16ch; }
   /* le carnet de l'occasion : un bloc de 880 px au plus, centré, ses flèches dessous. Sa première page garde les deux
      colonnes de la carte (les mots à gauche, l'emblème et la devise à droite) */

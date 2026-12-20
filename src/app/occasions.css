@@ -7,16 +7,36 @@
 
 /* les éléments du décor sont écrits dans la page à un jour près : invisibles sans l'attribut */
 html:not([data-occasion="11-decembre"]) .oc-11-decembre { display: none; }
+html:not([data-occasion="fetes-fin-annee"]) .oc-fetes-fin-annee { display: none; }
+html:not([data-occasion="nouvel-an"]) .oc-nouvel-an { display: none; }
 
 /* ---------- une occasion = trois couleurs et ses photos ---------- */
 /* 11-Décembre : rouge, jaune-or et vert du drapeau (la Constitution nomme les couleurs sans en fixer la teinte) */
 [data-occasion="11-decembre"] { --oc-1: #D8232A; --oc-2: #FCD116; --oc-2-rgb: 252, 209, 22; --oc-3: #0B8F47; }
 /* son médaillon pour le liseré des autres pages et la lisière de la carte ou du carnet : le même que celui du ruban des
    accueils (rouge en haut, vert en bas, étoile jaune-or), en image — un fond ne peut pas lire --oc-1/2/3, les teintes y sont donc recopiées */
-[data-occasion="11-decembre"] { --oc-medaillon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23F3E3CF'/%3E%3Cpath d='M2 12a10 10 0 0 1 20 0z' fill='%23D8232A'/%3E%3Cpath d='M2 12a10 10 0 0 0 20 0z' fill='%230B8F47'/%3E%3Cpath fill='%23FCD116' d='M12 5.4L13.48 9.96L18.28 9.96L14.4 12.78L15.88 17.34L12 14.52L8.12 17.34L9.6 12.78L5.72 9.96L10.52 9.96z'/%3E%3C/svg%3E"); }
+[data-occasion="11-decembre"], [data-occasion="fetes-fin-annee"], [data-occasion="nouvel-an"] { --oc-medaillon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23F3E3CF'/%3E%3Cpath d='M2 12a10 10 0 0 1 20 0z' fill='%23D8232A'/%3E%3Cpath d='M2 12a10 10 0 0 0 20 0z' fill='%230B8F47'/%3E%3Cpath fill='%23FCD116' d='M12 5.4L13.48 9.96L18.28 9.96L14.4 12.78L15.88 17.34L12 14.52L8.12 17.34L9.6 12.78L5.72 9.96L10.52 9.96z'/%3E%3C/svg%3E"); }
 /* le Monument des Héros nationaux (Ouagadougou) à la place de la photo d'accueil — photo « The black photographer », Wikimedia Commons, CC0 */
 [data-occasion="11-decembre"] .a-hero::before { background-image: url("/img/occasions/11-decembre.jpg"); background-position: 50% 12%; }
 [data-occasion="11-decembre"] .am-tete::before { background-image: url("/img/occasions/11-decembre-large.jpg"); background-position: 50% 34%; }
+
+/* Fêtes de fin d'année, puis Nouvel An : deux temps, un seul habit — bleu nuit, or (la poussière d'or du site) et ambre.
+   Le médaillon, lui, garde les couleurs du Faso (rouge en haut, vert en bas, étoile jaune-or) sur le ruban des accueils,
+   la lisière de la carte et le liseré des autres pages : demande de l'administrateur (20/12/2026). Le ruban ne change pas. */
+[data-occasion="fetes-fin-annee"], [data-occasion="nouvel-an"] { --oc-1: #16213D; --oc-2: #E8B33C; --oc-2-rgb: 232, 179, 60; --oc-3: #C8641E; }
+/* la place des Cinéastes de Ouagadougou la nuit — photo Wegmann, Wikimedia Commons, CC BY-SA 3.0 (recadrée) */
+[data-occasion="fetes-fin-annee"] .a-hero::before { background-image: url("/img/occasions/fetes-fin-annee.jpg"); }
+[data-occasion="fetes-fin-annee"] .am-tete::before { background-image: url("/img/occasions/fetes-fin-annee-large.jpg"); background-position: 50% 30%; }
+/* le lever du soleil à Loumbila — photo Bationo Kilayé, Wikimedia Commons, CC BY-SA 4.0 (recadrée) */
+[data-occasion="nouvel-an"] .a-hero::before { background-image: url("/img/occasions/nouvel-an.jpg"); }
+[data-occasion="nouvel-an"] .am-tete::before { background-image: url("/img/occasions/nouvel-an-large.jpg"); background-position: 85% 40%; }   /* le soleil à droite des mots, pas sous la pastille */
+/* Téléphone : ces deux photos ont leur sujet en bas (l'avenue éclairée, le soleil sur l'horizon), là où l'accueil pose
+   ses mots. La photo n'occupe donc que le haut de l'accueil, calée sur son bord bas, et le voile se referme tout à fait
+   avant ce bord : le sujet reste visible au-dessus du titre. Le grand écran garde sa mise en page (bureau.css, chargé après). */
+[data-occasion="fetes-fin-annee"] .a-hero::before, [data-occasion="nouvel-an"] .a-hero::before { inset: 0 0 38% 0; background-position: 50% 100%; }
+[data-occasion="fetes-fin-annee"] .a-hero::after, [data-occasion="nouvel-an"] .a-hero::after {
+  background: linear-gradient(180deg, rgba(var(--voile-rgb), .5) 0%, rgba(var(--voile-rgb), .06) 15%, rgba(var(--voile-rgb), 0) 30%, rgba(var(--voile-rgb), .45) 47%, rgb(var(--voile-rgb)) 60%);
+}
 
 /* ---------- le ruban tissé (accueils) : trois bandes, fils de trame visibles, lisières claires ---------- */
 .oc-ruban {
@@ -26,13 +46,14 @@ html:not([data-occasion="11-decembre"]) .oc-11-decembre { display: none; }
     linear-gradient(180deg, #F3E3CF 0 1px, var(--oc-1) 1px 5px, var(--oc-2) 5px 7px, var(--oc-3) 7px 11px, #F3E3CF 11px 12px);
   box-shadow: 0 2px 10px rgba(0,0,0,.35);
 }
-/* le médaillon au milieu du ruban : moitié haute de la première couleur, moitié basse de la troisième, l'étoile de la
-   deuxième — pour le 11-Décembre, le drapeau en rond (idée de l'administrateur, 07/12/2026). Il tient dans la
-   hauteur du ruban, sans en déborder. */
+/* le médaillon au milieu du ruban : l'image de l'occasion (--oc-medaillon), la même que sur la lisière de la carte et le
+   liseré des autres pages — pour le 11-Décembre, le drapeau en rond (idée de l'administrateur, 07/12/2026). Il tient dans
+   la hauteur du ruban, sans en déborder.
+   ⚠ UN SEUL dessin pour le cercle et son étoile : posée à part (une icône centrée dans un rond), l'étoile tombait à un
+   demi-pixel du centre et le navigateur l'arrondissait d'un côté ou de l'autre selon la largeur de l'écran (20/12/2026). */
 .oc-ruban i {
-  box-sizing: border-box; position: absolute; left: 50%; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
-  display: grid; place-items: center; background: linear-gradient(180deg, var(--oc-1) 0 50%, var(--oc-3) 50% 100%); color: var(--oc-2);
-  border: 1px solid #F3E3CF;
+  position: absolute; left: 50%; top: 0; width: 12px; height: 12px; margin-left: -6px;
+  background: var(--oc-medaillon, none) 50% 50% / 100% 100% no-repeat;
 }
 [data-occasion] .a-hero .a-nav { margin-top: 14px; }   /* la navigation passe sous le ruban */
 /* le blason cerclé des trois couleurs */
@@ -79,6 +100,11 @@ html:not([data-occasion="11-decembre"]) .oc-11-decembre { display: none; }
 .oc-nation { display: flex; align-items: center; gap: 16px; margin: 14px 0 12px; padding-top: 14px; border-top: 1px solid var(--ligne); }
 .oc-drapeau { flex: none; display: block; width: 72px; height: 48px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(var(--texte-rgb), .14), 0 6px 14px -8px rgba(0,0,0,.5); }
 .oc-carte .oc-devise { font-family: var(--font-titres), serif; font-size: 17px; line-height: 1.3; color: var(--texte); text-wrap: balance; }
+/* le millésime (fêtes de fin d'année, Nouvel An) : l'année en grands chiffres, à la place de l'emblème */
+.oc-millesime { flex: none; font-family: var(--font-titres), serif; font-style: italic; font-weight: 500; font-size: 46px; line-height: 1; letter-spacing: -.01em; color: var(--oc-3); font-variant-numeric: lining-nums; }
+/* le crédit de la photo d'accueil, au pied de la carte (licences qui demandent de citer l'auteur) */
+.oc-carte .oc-credit { padding: 0 18px 12px; font-size: 11px; line-height: 1.45; color: var(--brume); }
+.oc-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 /* frise de triangles : la géométrie des murs peints kassena, sans en copier les motifs */
 .oc-frise {
   height: 10px; opacity: .55;

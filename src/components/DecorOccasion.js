@@ -1,4 +1,3 @@
-import { Star } from "lucide-react";
 import { occasionsProches } from "@/lib/occasions";
 import CarnetOccasion from "@/components/CarnetOccasion";
 
@@ -19,13 +18,17 @@ function DrapeauBF() {
     </svg>
   );
 }
-const EMBLEMES = { "drapeau-bf": DrapeauBF };
+// Le millésime en grands chiffres (fêtes de fin d'année, Nouvel An) : il tient la place de l'emblème.
+function Millesime({ o }) {
+  return <span className="oc-millesime" aria-hidden>{o.annee}</span>;
+}
+const EMBLEMES = { "drapeau-bf": DrapeauBF, millesime: Millesime };
 
-// le ruban tissé en haut de l'en-tête, avec son médaillon
+// le ruban tissé en haut de l'en-tête, avec son médaillon (une image : --oc-medaillon, occasions.css)
 export function RubanOccasion() {
   return occasionsProches().map((o) => (
     <div key={o.id} className={`oc-ruban oc-${o.id}`} aria-hidden>
-      <i><Star size={7} fill="currentColor" strokeWidth={0} /></i>
+      <i />
     </div>
   ));
 }
@@ -63,12 +66,26 @@ function MotsOccasion({ o }) {
     </>
   );
 }
+// le crédit de la photo d'accueil, quand sa licence le demande (auteur, source, licence, modification).
+// La ligne affichée s'arrête à l'auteur et à la source : l'administrateur a retiré « licence …, recadrée » du texte
+// (20/12/2026). La licence et la mention du recadrage restent donc dans le lien : son infobulle les donne, et la fiche
+// de la photo qu'il ouvre porte la licence complète. Ne pas retirer ce lien tant que la photo est en place.
+function CreditOccasion({ o }) {
+  if (!o.credit) return null;
+  const c = o.credit;
+  return (
+    <p className="oc-credit">
+      Photo d’accueil : {c.sujet}, par{" "}
+      <a href={c.page} target="_blank" rel="noopener noreferrer license" title={`Photo de ${c.auteur}, licence ${c.licence}, recadrée. Voir la fiche de la photo.`}>{c.auteur} (Wikimedia Commons)</a>.
+    </p>
+  );
+}
 // l'emblème et la devise
 function NationOccasion({ o }) {
   if (!o.embleme && !o.devise) return null;
   return (
     <div className="oc-nation">
-      {o.embleme && (() => { const Embleme = EMBLEMES[o.embleme]; return <Embleme />; })()}
+      {o.embleme && (() => { const Embleme = EMBLEMES[o.embleme]; return <Embleme o={o} />; })()}
       {o.devise && <p className="oc-devise">{o.devise}</p>}
     </div>
   );
@@ -89,6 +106,7 @@ export function CarteOccasion() {
         <div><MotsOccasion o={o} /></div>
         <NationOccasion o={o} />
       </div>
+      <CreditOccasion o={o} />
       <div className="oc-frise" aria-hidden />
     </section>
   )));

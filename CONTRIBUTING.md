@@ -217,6 +217,24 @@ compte, les pages demandent l'état à la fonction `decor_occasion_actif()` apr�
 (`VeilleOccasion`) ; chaque appareil retient un retrait (`lsno-decor`) pour ne pas rhabiller la
 page à l'ouverture suivante. Sans réponse de la base, le décor suit la date.
 
+**Les fêtes de fin d'année** (du 20 décembre 2026 au 4 janvier 2027). Deux entrées du calendrier qui se suivent, sous
+le même habit (bleu nuit, or, ambre) : `fetes-fin-annee` jusqu'au 31 décembre, puis `nouvel-an` dès le 1er janvier
+à minuit, heure de Ouagadougou. Les mots et la photo changent, pas les couleurs. Aucune fête religieuse n'est nommée
+(choix de l'administrateur, 20/12/2026). Carte simple, sans carnet ; à la place de l'emblème, le millésime en grands
+chiffres (`embleme: "millesime"`, champ `annee`).
+
+- **Les photos** viennent de Wikimedia Commons sous licence CC BY-SA, qui demande de citer l'auteur, la licence et la
+  modification : c'est le champ `credit` de l'entrée, affiché au pied de la carte (`CreditOccasion`). La ligne visible
+  s'arrête à l'auteur et à la source (choix de l'administrateur) ; la licence et le recadrage sont dans l'infobulle du
+  lien, qui ouvre la fiche de la photo. Ne pas le
+  retirer tant que la photo est en place. Une photo sans condition (CC0, comme celle du 11-Décembre) n'en a pas besoin.
+- **Sur téléphone**, ces deux photos ont leur sujet en bas (l'avenue éclairée, le soleil sur l'horizon), là où
+  l'accueil pose ses mots : la photo n'occupe que le haut de l'accueil et le voile se referme avant son bord
+  (`occasions.css`). Le grand écran garde sa mise en page ordinaire.
+- **Essayer une occasion avant son premier jour** : le ruban, la pastille et la carte sont écrits par le serveur à un
+  jour près de la date réelle ; avancer l'horloge du navigateur ne suffit donc pas à les faire apparaître. Compiler
+  une version d'essai dont les dates couvrent aujourd'hui, regarder, puis remettre les vraies dates avant de valider.
+
 **Le carnet** (11-Décembre 2026). Quand l'entrée du calendrier porte le champ `carnet`, la carte devient un
 bloc-notes relié en tête dont on tourne les pages vers le haut : la carte en première page, une invitation,
 puis une page par chef de l'État depuis 1960 (photo, dates, une ligne, une citation), chacune avec la devinette
@@ -250,8 +268,9 @@ sur un texte intégral, sinon la page n'en a pas.
 1. une entrée dans `OCCASIONS` (dates, textes) ;
 2. dans `occasions.css` : la ligne qui cache ses éléments hors période
    (`html:not([data-occasion="<id>"]) .oc-<id> { display: none; }`), ses trois couleurs
-   (`--oc-1`, `--oc-2`, `--oc-3`), son médaillon pour le liseré (`--oc-medaillon`, facultatif :
-   mêmes teintes recopiées, un fond ne lisant pas les variables) et, si besoin, ses photos d'accueil ;
+   (`--oc-1`, `--oc-2`, `--oc-3`), son médaillon (`--oc-medaillon` : une image qui porte le cercle ET son étoile, posée
+   au milieu du ruban, de la lisière de la carte et du liseré ; ses teintes y sont écrites en dur, un fond ne lisant pas
+   les variables, et peuvent différer de celles du ruban — sans lui, pas de médaillon) et, si besoin, ses photos d'accueil ;
 3. les images dans `public/img/occasions/` (deux cadrages : vertical pour l'accueil public,
    large pour l'en-tête de l'accueil membre ; viser 150 Ko au plus chacune) ;
    - facultatif : le visuel officiel de l'occasion (champ `visuel` de l'entrée : fichier sans

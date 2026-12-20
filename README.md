@@ -120,7 +120,9 @@ le réseau de tous se renforce.
   pastille de date, visuel officiel de la célébration, **carnet à pages que l'on tourne** (la carte du jour —
   thème, drapeau, devise — puis le tour des treize chefs de l'État depuis 1960, avec une devinette à chaque page) et photo
   d'accueil remplacée sur les deux accueils, liseré au même médaillon en tête des autres pages, rien dans la messagerie, l'espace Validation, les formulaires ni les
-  emails. Tout s'efface seul à la fin de la période (heure de Ouagadougou)
+  emails. Tout s'efface seul à la fin de la période (heure de Ouagadougou). Ensuite **les fêtes de fin d'année** (du 20 décembre
+  au 4 janvier) : une carte de vœux et une photo de Ouagadougou la nuit, puis, dès le 1er janvier, les vœux du Nouvel An
+  sur un lever de soleil — le passage se fait seul
 
 **Sous le capot**
 
@@ -233,7 +235,8 @@ src/lib/            données de référence (domaines, pays, promotions), client
                     evenements, offres, mentions, tempsReel, erreurs, memoire, tour,
                     appareil + sessionCourte (appareil partagé, session courte),
                     occasions (calendrier du décor d'occasion ; l'habit est dans src/app/occasions.css),
-                    carnetChefs + carnet/ (le carnet du 11-Décembre : ses pages, sa feuille simulée)
+                    carnetChefs + carnet/ (le carnet du 11-Décembre : ses pages, sa feuille simulée),
+                    eventail (les places des cartes « Ils viennent d'arriver » : une main toujours symétrique)
 src/middleware.js   protection des routes (vérification locale du jeton + double auth
                     + fin des sessions courtes)
 supabase/           schema.sql + migration-02…87 : tables, RLS, triggers, crons ;

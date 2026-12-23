@@ -582,6 +582,33 @@ qui relaie la silhouette d'attente ne doit pas rejouer l'entrée → délai nég
   `security definer` en liste blanche (`sante_fonctions_ouvertes`) sans aucun droit de table ; RLS
   activée avec au moins une politique ; pas de séquence (sinon accorder USAGE). Exemple :
   `carrousel_photos` (migration 80).
+- **Un lien reçu par email qui échoue ne ferme pas la session déjà ouverte** (23/12/2026). Lien
+  expiré ou déjà utilisé, ou ouvert dans un autre navigateur que celui de la demande : le client
+  Supabase garde alors la session en place — et dans le dernier cas il ignore le code sans rien
+  dire (pas de clé d'échange dans ce navigateur, donc aucune erreur). Une page qui se contente
+  d'attendre « une session » agit donc sur le compte connecté, pas sur celui du lien : la page
+  « Nouveau mot de passe » a ainsi changé le mot de passe d'un autre compte. Règle pour toute page
+  d'atterrissage qui ÉCRIT : attendre le verdict (`supabase.auth.initialize()`), refuser si
+  l'adresse porte encore un paramètre de lien (`code`, `error`… — réussi, le client retire le
+  code de l'adresse), afficher le compte concerné et le revérifier au moment d'écrire. Voir
+  `src/app/mot-de-passe/nouveau/page.js`.
+- **Les pages « Nouveau mot de passe » et « Connexion par lien » dépendent de réglages du tableau
+  de bord Supabase** (décembre 2026), qui ne sont pas dans le dépôt. (1) Le modèle d'email « Reset
+  Password » doit pointer vers
+  `{{ .SiteURL }}/mot-de-passe/nouveau?token_hash={{ .TokenHash }}&type=recovery`, et le modèle
+  « Magic Link » vers `{{ .SiteURL }}/connexion/lien/retour?token_hash={{ .TokenHash }}&type=email` :
+  ce lien à jeton marche dans n'importe quel navigateur (donc aussi quand il est envoyé depuis
+  l'administration), alors que le lien par défaut (`{{ .ConfirmationURL }}`, qui arrive avec un
+  `code`) ne marche que dans le navigateur qui l'a demandé. Les deux pages acceptent les deux
+  formes ; le jeton n'est échangé (`verifyOtp`) qu'au bouton (« Continuer », « Me connecter »),
+  jamais au chargement, pour qu'un
+  outil qui visite les liens d'un email ne le consomme pas. (2) Le réglage « Require current
+  password when updating » (fournisseur Email) fait vérifier le mot de passe actuel PAR LE SERVICE
+  lors d'un changement volontaire : la page l'envoie (`current_password`), mais sans ce réglage il
+  est ignoré et le champ ne protège rien. Le service en dispense une session ouverte par un lien
+  reçu par email (récupération, lien de connexion) ; la page fait de même en lisant l'origine de
+  la session dans son jeton (`amr`). Essai de tous les cas : `outils/essai-mdp-nouveau.js` et
+  `outils/essai-lien-retour.js` (hors dépôt), qui n'envoient jamais de vrai changement.
 
 ## Le circuit d'une contribution
 

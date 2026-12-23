@@ -602,7 +602,11 @@ qui relaie la silhouette d'attente ne doit pas rejouer l'entrée → délai nég
   `code`) ne marche que dans le navigateur qui l'a demandé. Les deux pages acceptent les deux
   formes ; le jeton n'est échangé (`verifyOtp`) qu'au bouton (« Continuer », « Me connecter »),
   jamais au chargement, pour qu'un
-  outil qui visite les liens d'un email ne le consomme pas. (2) Le réglage « Require current
+  outil qui visite les liens d'un email ne le consomme pas. Sur la page « Nouveau mot de passe », le lien à jeton donne
+  accès au FORMULAIRE, pas au site : l'échange se fait dans un client à part (session en mémoire,
+  ni cookie ni session du navigateur touchés), et le navigateur ne prend la session du compte du
+  lien (`setSession`) qu'une fois le nouveau mot de passe enregistré ; page quittée avant, le
+  membre reste connecté à son compte d'avant, ou déconnecté. (2) Le réglage « Require current
   password when updating » (fournisseur Email) fait vérifier le mot de passe actuel PAR LE SERVICE
   lors d'un changement volontaire : la page l'envoie (`current_password`), mais sans ce réglage il
   est ignoré et le champ ne protège rien. Le service en dispense une session ouverte par un lien

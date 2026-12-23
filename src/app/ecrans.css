@@ -1070,7 +1070,7 @@ details .ad-chapitre { border-bottom: 1px solid var(--ligne); }
 .succes { text-align: center; padding: 26px 10px 40px; }
 .succes .coche {
   width: 74px; height: 74px; border-radius: 50%; margin: 0 auto 18px;
-  display: grid; place-items: center; font-size: 30px; font-weight: 800; color: var(--texte);
+  display: grid; place-items: center; font-size: 30px; font-weight: 800; color: var(--sur-accent);   /* sur le bleu de la pastille : l'encre du texte y était sombre sur sombre en thème clair */
   background: linear-gradient(135deg, var(--bleu), var(--bleu-clair));
   box-shadow: 0 18px 44px -14px rgba(var(--accent-rgb), .6);
 }
@@ -1269,7 +1269,7 @@ details .ad-chapitre { border-bottom: 1px solid var(--ligne); }
 .photo-edit-bouton {
   position: absolute; right: -6px; bottom: -6px;
   width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
-  background: var(--bleu-clair); color: var(--texte); border: 3px solid var(--fond);
+  background: var(--bleu-clair); color: var(--sur-accent); border: 3px solid var(--fond);
   display: grid; place-items: center; transition: transform .2s;
 }
 .photo-edit-bouton:hover { transform: scale(1.08); }

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Hourglass, KeyRound } from "lucide-react";
+import { createClient } from "@supabase/supabase-js";
 import { creerClientNavigateur } from "@/lib/supabase/client";
 import ChampMotDePasse from "@/components/ChampMotDePasse";
 import RetourDynamique from "@/components/RetourDynamique";
@@ -32,10 +33,24 @@ import Sceau from "@/components/Sceau";
 // qu'une fois : on ne l'échange qu'au geste du membre (bouton « Continuer »), pas
 // au chargement, pour qu'un outil qui visite les liens d'un email ne le consomme pas.
 //
+// Le lien à jeton donne accès au FORMULAIRE, pas au site : l'échange se fait dans
+// un client à part, qui garde sa session en mémoire et ne touche ni aux cookies ni
+// à la session du navigateur. Tant que le nouveau mot de passe n'est pas enregistré,
+// rien ne bouge : le membre reste connecté à son compte d'avant, ou déconnecté s'il
+// l'était. C'est seulement après l'enregistrement que le navigateur prend la session
+// du compte du lien. Si la page est quittée avant, la session du lien est fermée.
+//
 // Changement volontaire (membre connecté par son mot de passe) : le mot de passe
 // actuel est demandé et envoyé avec le nouveau ; c'est le service qui le vérifie
 // (réglage « Require current password when updating »). Une session ouverte par
 // un lien reçu par email en est dispensée, par le service comme ici.
+// Le client à part du lien à jeton : rien n'est gardé hors de la mémoire de la page.
+function creerClientDuLien() {
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "lsno-lien-mot-de-passe" },
+  });
+}
+
 const PARAMETRES_DE_LIEN = ["code", "error", "error_code", "error_description", "token_hash", "access_token"];
 
 function lienDansAdresse() {
@@ -70,6 +85,8 @@ export default function NouveauMotDePasse() {
   const [confirmation, setConfirmation] = useState("");
   const [erreur, setErreur] = useState("");
   const [fini, setFini] = useState(false);
+  const [aConnecter, setAConnecter] = useState(false);   // mot de passe changé, mais la session n'a pas pu être ouverte ici
+  const clientDuLien = useRef(null);   // client à part, tant que le mot de passe du lien n'est pas enregistré
   const [enCours, setEnCours] = useState(false);
 
   useEffect(() => {
@@ -95,20 +112,27 @@ export default function NouveauMotDePasse() {
       setAncienRequis(!ouverteParLien(session));
       setEtat("pret");
     })();
-    return () => { vivant = false; };
+    return () => {
+      vivant = false;
+      // page quittée sans enregistrer : la session du lien, restée en mémoire, est fermée (elle seule)
+      const duLien = clientDuLien.current;
+      clientDuLien.current = null;
+      if (duLien) duLien.auth.signOut({ scope: "local" }).catch(() => {});
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Échange du jeton du lien contre une session du compte du lien. En cas d'échec
-  // la session déjà ouverte sur l'appareil reste en place : on refuse, sans formulaire.
+  // Échange du jeton du lien, dans le client à part : la session du compte du lien
+  // reste en mémoire, celle du navigateur n'est pas touchée. Le jeton reste dans
+  // l'adresse : si la page est rechargée, il a déjà servi et le lien est annoncé périmé.
   const continuer = async () => {
     setEnCours(true);
-    const { data, error } = await supabase.auth.verifyOtp({ token_hash: jeton, type: "recovery" });
+    const duLien = creerClientDuLien();
+    const { data, error } = await duLien.auth.verifyOtp({ token_hash: jeton, type: "recovery" });
     setEnCours(false);
     const membre = data?.session?.user;
     if (error || !membre) { setPerime(true); setEtat("refuse"); return; }
-    window.history.replaceState(null, "", window.location.pathname);   // le jeton a servi : il quitte l'adresse
-    setJeton("");
+    clientDuLien.current = duLien;
     setCompte({ id: membre.id, email: membre.email });
     setAncienRequis(false);
     setEtat("pret");
@@ -123,12 +147,19 @@ export default function NouveauMotDePasse() {
     if (mdp !== confirmation) { setErreur("Les deux saisies ne correspondent pas."); return; }
     setEnCours(true);
     setErreur("");
-    // la session a pu changer entre-temps (autre onglet) : on n'écrit que sur le compte annoncé
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user || user.id !== compte?.id) { setEnCours(false); setEtat("refuse"); return; }
-    const { error } = await supabase.auth.updateUser(
-      ancienRequis ? { password: mdp, current_password: ancien } : { password: mdp },
-    );
+    const duLien = clientDuLien.current;
+    let error = null;
+    if (duLien) {
+      // arrivée par un lien à jeton : on écrit avec la session du lien, gardée en mémoire
+      ({ error } = await duLien.auth.updateUser({ password: mdp }));
+    } else {
+      // la session a pu changer entre-temps (autre onglet) : on n'écrit que sur le compte annoncé
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || user.id !== compte?.id) { setEnCours(false); setEtat("refuse"); return; }
+      ({ error } = await supabase.auth.updateUser(
+        ancienRequis ? { password: mdp, current_password: ancien } : { password: mdp },
+      ));
+    }
     setEnCours(false);
     if (error) {
       // le service a le dernier mot sur le mot de passe actuel : il le réclame, ou refuse celui donné
@@ -139,6 +170,15 @@ export default function NouveauMotDePasse() {
       }
       setErreur("Changement impossible : " + error.message);
       return;
+    }
+    if (duLien) {
+      // le mot de passe est enregistré : le navigateur prend maintenant la session du compte du lien
+      const { data: { session } } = await duLien.auth.getSession();
+      const { error: refus } = session
+        ? await supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
+        : { error: true };
+      clientDuLien.current = null;   // adoptée par le navigateur, ou à rouvrir par une connexion : on ne la ferme pas
+      if (refus) { setAConnecter(true); setFini(true); return; }
     }
     setFini(true);
     setTimeout(() => { routeur.push("/annuaire"); routeur.refresh(); }, 1800);
@@ -152,7 +192,14 @@ export default function NouveauMotDePasse() {
         <p>Au moins 8 caractères, avec une majuscule et un chiffre.</p>
       </header>
 
-      {fini ? (
+      {fini && aConnecter ? (
+        <div className="succes">
+          <div className="coche" aria-hidden>✓</div>
+          <h2>Mot de passe changé</h2>
+          <p>Connecte-toi maintenant avec ton nouveau mot de passe.</p>
+          <Link href="/connexion" className="btn btn-or" style={{ marginTop: 20 }}>Me connecter</Link>
+        </div>
+      ) : fini ? (
         <div className="succes">
           <div className="coche" aria-hidden>✓</div>
           <h2>Mot de passe changé</h2>

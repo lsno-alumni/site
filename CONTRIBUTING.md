@@ -313,6 +313,28 @@ sur un texte intégral, sinon la page n'en a pas.
 - **Un texte officiel se cite tel qu'il a été publié**, source relue (le thème 2026 vient de la
   presse nationale : Faso7, L'Observateur Paalga).
 
+## Le compte de l'Amicale (décembre 2026)
+
+Les offres repérées par le comité (bourses, stages, emplois, concours) sont publiées sous un
+compte de service, **« Opportunités LSNO »**, pour qu'elles ne paraissent pas toutes venir d'un
+même membre. Ce qu'il faut savoir avant d'y toucher :
+
+- **C'est un compte ordinaire dans la base** : un utilisateur, un profil validé, le rôle de
+  simple membre, les mêmes règles que tout le monde. Aucun droit particulier, aucune règle
+  d'accès écrite pour lui.
+- **Le site le reconnaît par son identifiant**, posé dans `src/lib/compteAmicale.js`. Sous une
+  offre (liste et fiche), `rattachement()` n'écrit pas « Promo N » pour lui : son nom et la
+  date suffisent. `sansCompteAmicale()` l'écarte des listes de nouveaux membres (« Ils
+  viennent d'arriver » sur l'accueil, arrivées du fil) : ce n'est pas quelqu'un qui arrive.
+  Ailleurs (annuaire, page de profil) rien n'est changé : la promotion reste obligatoire
+  dans la base et s'y affiche. Une autre amicale qui reprend le code met
+  l'identifiant de son propre compte, ou une chaîne vide.
+- **Il a été créé directement dans la base**, par une opération ponctuelle de
+  l'administrateur (hors du suivi des migrations), pour ne déclencher ni demande de
+  validation ni notification. Son mot de passe n'est connu que du comité.
+- **Ne jamais supprimer ce compte** : une offre disparaît avec son auteur (`on delete
+  cascade` sur `offres.posteur`), toutes les offres du comité partiraient avec lui.
+
 ## Le grand écran (octobre 2026)
 
 Le site a une vraie version bureau à partir de **960 px** de large : rail de navigation à

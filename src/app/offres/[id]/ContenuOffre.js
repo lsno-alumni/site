@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ExternalLink, FileText, Image as ImageIcon } from "lucide-react";
 import Avatar from "@/components/Avatar";
+import { rattachement } from "@/lib/compteAmicale";
 import TamponDate from "@/components/TamponDate";
 import { DOMAINES, nomPays } from "@/lib/donnees";
 import { nomType, echeanceLongue, urlFichier, ilYA } from "@/lib/offres";
@@ -86,7 +87,7 @@ export function SuiteOffre({ o, moiId, suite, moi = null, interactions = null, m
             <Avatar profil={{ prenom: p.prenom ?? "?", nom: p.nom ?? "", photo: p.photo_url }} className="offre-avatar" />
             <span className="val">
               <b style={{ display: "block", fontSize: 14 }}>{p.prenom} {p.nom}</b>
-              <small style={{ color: "var(--texte-2)" }}>Promo {p.promotions?.numero} · publiée {ilYA(o.cree_le)}</small>
+              <small style={{ color: "var(--texte-2)" }}>{[rattachement(p), `publiée ${ilYA(o.cree_le)}`].filter(Boolean).join(" · ")}</small>
             </span>
             <span className="visi">{mienne ? "mon profil" : "contacter ↗"}</span>
           </Link>

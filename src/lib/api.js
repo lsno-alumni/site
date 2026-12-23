@@ -1,4 +1,5 @@
 import { creerClientServeur } from "@/lib/supabase/server";
+import { sansCompteAmicale } from "@/lib/compteAmicale";
 
 // ============================================================
 // Lectures serveur (Server Components). La sécurité réelle est
@@ -283,11 +284,11 @@ export async function donneesAccueilMembre(moi) {
   const aujourdhui = new Date().toISOString().slice(0, 10);
 
   const [nouveaux, offres, conseils, demandes, stats, questions] = await Promise.all([
-    supabase
+    sansCompteAmicale(supabase
       .from("profiles")
       .select("id, prenom, nom, photo_url, domaine, domaine_precision, promotions(numero)")
       .eq("statut_compte", "valide")
-      .neq("id", moi.id)
+      .neq("id", moi.id))
       // « nouveau » = validé depuis moins de 30 jours (sinon la section se retire)
       .gte("valide_le", new Date(Date.now() - 30 * 86400000).toISOString())
       .order("valide_le", { ascending: false, nullsFirst: false })

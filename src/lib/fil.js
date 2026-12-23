@@ -3,6 +3,7 @@
 // publications à des cartes AUTOMATIQUES (arrivées, offres, conseils) pour
 // ne jamais paraître vide.
 import { creerClientNavigateur } from "@/lib/supabase/client";
+import { sansCompteAmicale } from "@/lib/compteAmicale";
 import { exigerProfilComplet } from "@/lib/profilComplet";
 
 export const BUCKET_MEDIAS = "medias";
@@ -43,10 +44,10 @@ export async function chargerFil({ limite = 20, avant = null } = {}) {
   const aujourdhui = new Date().toISOString().slice(0, 10);
   const [pubs, arrivees, offres, conseils, questions, evenements] = await Promise.all([
     supabase.rpc("fil_publications", { p_limite: limite, p_avant: avant }),
-    avant ? Promise.resolve({ data: [] }) : supabase
+    avant ? Promise.resolve({ data: [] }) : sansCompteAmicale(supabase
       .from("profiles")
       .select("id, prenom, nom, photo_url, domaine, domaine_precision, ville, valide_le, promotions(numero)")
-      .eq("statut_compte", "valide")
+      .eq("statut_compte", "valide"))
       .gte("valide_le", new Date(Date.now() - 30 * 86400000).toISOString())
       .order("valide_le", { ascending: false }).limit(10),
     avant ? Promise.resolve({ data: [] }) : supabase

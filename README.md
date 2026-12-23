@@ -34,7 +34,9 @@ le réseau de tous se renforce.
   coordonnées des autres ne s'ouvrent qu'à un profil complet ; feuille « Dis-leur qui tu es »
   à l'endroit du geste ; relances à J+3, J+14, J+45 puis silence
 - **Offres & opportunités** : stages, emplois, bourses, cooptations, concours — publiés
-  par les membres, avec **pièces jointes** (PDF ou images), filtres et tri par échéance
+  par les membres, avec **pièces jointes** (PDF ou images), filtres et tri par échéance.
+  Les offres repérées par le comité paraissent sous un **compte de service**,
+  « Opportunités LSNO », sans mention de promotion
 - **Conseils aux cadets** regroupés **par thème**, alimentés par les profils
 - **Accueil personnalisé** pour les membres connectés ; vitrine anonyme pour les visiteurs
 - **Photo de profil** recadrable (carré) et supprimable
@@ -236,7 +238,8 @@ src/lib/            données de référence (domaines, pays, promotions), client
                     appareil + sessionCourte (appareil partagé, session courte),
                     occasions (calendrier du décor d'occasion ; l'habit est dans src/app/occasions.css),
                     carnetChefs + carnet/ (le carnet du 11-Décembre : ses pages, sa feuille simulée),
-                    eventail (les places des cartes « Ils viennent d'arriver » : une main toujours symétrique)
+                    eventail (les places des cartes « Ils viennent d'arriver » : une main toujours symétrique),
+                    compteAmicale (l'identifiant du compte de service « Opportunités LSNO »)
 src/middleware.js   protection des routes (vérification locale du jeton + double auth
                     + fin des sessions courtes)
 supabase/           schema.sql + migration-02…87 : tables, RLS, triggers, crons ;

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import * as memoire from "@/lib/memoire";
 import { Plus, Megaphone, CheckCheck, Trash2, Hourglass, Pencil, Share2, Paperclip, FileText, Image as ImageIcon, Search, BookOpen } from "lucide-react";
 import Avatar from "@/components/Avatar";
+import { rattachement } from "@/lib/compteAmicale";
 import { RestaurerDefilement } from "@/components/SuiviNavigation";
 import GlisserRafraichir from "@/components/GlisserRafraichir";
 import Surligne, { plat } from "@/components/Surligne";
@@ -399,7 +400,7 @@ export default function Offres() {
                     className="offre-avatar" />
                   <span style={{ fontSize: 11.5 }}>
                     <b style={{ fontSize: 12 }}>{o.posteur?.prenom} {o.posteur?.nom}</b>
-                    <span style={{ color: "var(--brume)" }}> · Promo {o.posteur?.promotions?.numero} · {ilYA(o.cree_le)}</span>
+                    <span style={{ color: "var(--brume)" }}> · {[rattachement(o.posteur), ilYA(o.cree_le)].filter(Boolean).join(" · ")}</span>
                   </span>
                 </Link>
                 <span style={{ marginLeft: "auto", display: "flex", gap: 6 }}>

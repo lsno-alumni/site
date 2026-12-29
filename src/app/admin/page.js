@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import * as memoire from "@/lib/memoire";
 import TabBar from "@/components/TabBar";
 import Avatar from "@/components/Avatar";
-import { Lock, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import Introuvable from "@/components/Introuvable";
 import { SqueletteEnTeteListe, SqueletteFiche } from "@/components/Squelettes";
 import GlisserRafraichir from "@/components/GlisserRafraichir";
 import { RestaurerDefilement } from "@/components/SuiviNavigation";
@@ -156,18 +157,9 @@ export default function Validation() {
     );
   }
 
-  if (moi && moi.role === "membre") {
-    return (
-      <main className="page avec-tabbar">
-        <div className="vide" style={{ paddingTop: 100 }}>
-          <div className="gros" aria-hidden><Lock size={30} strokeWidth={1.6} /></div>
-          <b>Espace réservé</b>{" "}
-          Cette page est réservée aux délégués de promotion et aux administrateurs.
-        </div>
-        <TabBar actif="Validation" />
-      </main>
-    );
-  }
+  // Membre sans droits : le garde d'accès (middleware) lui a déjà servi la page
+  // « introuvable ». Repli si ce garde n'a pas pu lire son rôle : la même page.
+  if (moi && moi.role === "membre") return <Introuvable />;
 
   return (
     <GlisserRafraichir onRafraichir={charger}>

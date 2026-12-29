@@ -5,7 +5,7 @@ export default function robots() {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/annuaire", "/profil/", "/mon-profil", "/admin"],
+      disallow: ["/annuaire", "/profil/", "/mon-profil"],
     },
     sitemap: "https://lsno-alumni.vercel.app/sitemap.xml",
   };

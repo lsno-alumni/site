@@ -156,6 +156,15 @@ vrais membres. Règles apprises à nos dépens :
 
 **Règle à respecter dans tout nouveau point d'entrée** (nouvelle page publique dual-usage à la « / », nouvel appel direct à `getUser()`/`getClaims()`…) : ne jamais traiter « une session existe » comme équivalent à « ce membre est pleinement authentifié ». Vérifier en plus, pour les rôles delegue/admin, `profiles.double_auth_active` contre `aal` du jeton (`getClaims().data.claims.aal`, gratuit) — modèle dans `src/middleware.js` et `utilisateurCourant()` (`src/lib/api.js`).
 
+### L'espace des délégués n'existe pas pour un membre (29/12)
+
+Un membre sans droits qui ouvre `/admin` reçoit la page « introuvable » du site avec un vrai code 404, comme pour une adresse tapée au hasard : le middleware lit son rôle (une lecture, seulement à cette adresse) et réécrit la requête vers une adresse qui n'existe pas (`/_page-absente` — ne jamais créer de page à ce nom). Il n'y a plus d'écran « Espace réservé ». À respecter :
+
+- la page `admin/page.js` garde le même rendu en repli (`components/Introuvable.js`, partagé avec `app/not-found.js`) pour le cas où le middleware n'a pas pu lire le rôle ; les deux doivent rester identiques ;
+- toute réponse que le middleware fabrique lui-même pour un visiteur connecté doit recopier les cookies de `res` (`res.cookies.getAll()`), sinon un jeton renouvelé pendant la requête est perdu et le membre se retrouve déconnecté ;
+- `robots.js` ne cite pas `/admin` (un fichier public n'a pas à donner l'adresse) ;
+- c'est de la discrétion, pas la protection : le code du site contient toujours le mot, la RLS reste le vrai gardien.
+
 ## Un appareil, plusieurs membres (06/12)
 
 Un téléphone prêté, l'ordinateur du lycée : la base ne confond jamais deux comptes (RLS), mais

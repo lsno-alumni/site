@@ -107,6 +107,30 @@ export async function middleware(req) {
     if (purger) { url.search = ""; url.searchParams.set("fin", "1"); }   // l'écran de connexion dit pourquoi
     return purger ? purger(NextResponse.redirect(url)) : NextResponse.redirect(url);
   }
+
+  // L'espace des délégués et des admins N'EXISTE PAS pour un membre sans droits
+  // (29/12) : il reçoit la page « introuvable » du site, avec son vrai code 404,
+  // exactement comme pour une adresse tapée au hasard — plus d'écran « Espace
+  // réservé » qui confirmait l'existence de la page. La réponse est une
+  // réécriture vers une adresse qui n'existe pas : la barre d'adresse ne bouge
+  // pas. Une lecture du rôle, seulement à l'ouverture de cette adresse ; lecture
+  // impossible (réseau) = on laisse passer, la page a le même repli et la RLS
+  // reste le vrai gardien. Les cookies de session rafraîchis sont recopiés sur
+  // la réponse, sinon un jeton renouvelé pendant cette requête serait perdu.
+  if (connecte && utilisateurId && (chemin === "/admin" || chemin.startsWith("/admin/"))) {
+    try {
+      const { data: profil, error } = await supabase
+        .from("profiles").select("role").eq("id", utilisateurId).maybeSingle();
+      if (!error && (!profil || profil.role === "membre")) {
+        const url = req.nextUrl.clone();
+        url.pathname = "/_page-absente";
+        url.search = "";
+        const absente = NextResponse.rewrite(url, { request: req });
+        res.cookies.getAll().forEach((c) => absente.cookies.set(c));
+        return absente;
+      }
+    } catch { /* échec de la lecture : on ne bloque pas dessus */ }
+  }
   return res;
 }
 
